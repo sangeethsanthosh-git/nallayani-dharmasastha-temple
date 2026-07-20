@@ -529,102 +529,16 @@ function Fog({ isDay }) {
   return <div className={isDay ? 'hero-haze' : 'hero-fog'} aria-hidden="true" />;
 }
 
-function ModelBlock({ x, y, w, h, z = 12, roof = true, flat = false, className = '' }) {
+function TempleSilhouette({ isDay, parallax }) {
   return (
-    <g className={className}>
-      <path className="model-wall-side" d={`M${x} ${y}L${x + w} ${y}L${x + w} ${y + h}L${x} ${y + h}Z`} />
-      <path className="model-wall-front" d={`M${x} ${y + h}L${x + w} ${y + h}L${x + w - z} ${y + h + z}L${x - z} ${y + h + z}Z`} />
-      <path className="model-wall-left" d={`M${x} ${y}L${x} ${y + h}L${x - z} ${y + h + z}L${x - z} ${y + z}Z`} />
-      {flat ? (
-        <path className="model-flat-roof" d={`M${x} ${y}L${x + w} ${y}L${x + w - z} ${y + z}L${x - z} ${y + z}Z`} />
-      ) : null}
-      {roof ? (
-        <>
-          <path className="model-roof" d={`M${x - z * 1.2} ${y + z}L${x + w / 2} ${y - h * 0.24}L${x + w + z * 1.2} ${y + z}L${x + w - z * 0.4} ${y + h * 0.18}L${x + z * 0.4} ${y + h * 0.18}Z`} />
-          <path className="model-roof-ridge" d={`M${x + w / 2} ${y - h * 0.24}L${x + w - z * 0.4} ${y + h * 0.18}`} />
-          <path className="model-roof-ridge" d={`M${x + w / 2} ${y - h * 0.24}L${x + z * 0.4} ${y + h * 0.18}`} />
-        </>
-      ) : null}
-    </g>
-  );
-}
-
-function OilLamp({ x, y }) {
-  return (
-    <g className="model-lamp">
-      <path className="model-bronze" d={`M${x - 7} ${y + 28}H${x + 7}L${x + 4} ${y - 58}H${x - 4}Z`} />
-      <circle className="model-lamp-glow" cx={x} cy={y - 62} r="10" />
-      <path className="model-bronze" d={`M${x - 20} ${y + 33}H${x + 20}V${y + 42}H${x - 20}Z`} />
-    </g>
-  );
-}
-
-function CoconutTree({ x, y, scale = 1 }) {
-  return (
-    <g className="model-tree" transform={`translate(${x} ${y}) scale(${scale})`}>
-      <path className="model-tree-trunk" d="M0 56C8 26 10 2 2 -38" />
-      <path className="model-tree-leaf" d="M2 -38C-32 -52 -58 -44 -74 -22C-42 -28 -18 -22 2 -38Z" />
-      <path className="model-tree-leaf" d="M2 -38C-26 -70 -50 -78 -76 -68C-44 -56 -22 -50 2 -38Z" />
-      <path className="model-tree-leaf" d="M2 -38C34 -72 64 -78 88 -64C48 -56 24 -48 2 -38Z" />
-      <path className="model-tree-leaf" d="M2 -38C38 -48 64 -38 78 -16C44 -26 22 -22 2 -38Z" />
-      <path className="model-tree-leaf" d="M2 -38C0 -74 14 -96 38 -108C30 -74 18 -54 2 -38Z" />
-    </g>
-  );
-}
-
-function TempleArchitecturalModel({ isDay, parallax }) {
-  return (
-    <div className="hero-temple-model" style={layerStyle(parallax, -5)} aria-hidden="true">
-      <svg viewBox="0 0 1200 520" role="img" aria-label="Architectural model of Nallayani Sree Dharmasastha Temple">
-        <defs>
-          <linearGradient id="modelGround" x1="0" x2="1" y1="0" y2="1">
-            <stop offset="0" className="model-ground-a" />
-            <stop offset="1" className="model-ground-b" />
-          </linearGradient>
-        </defs>
-        <g className="model-float">
-          <path className="model-fog-base" d="M62 430C240 382 418 400 584 374C782 344 944 384 1136 336V520H62Z" />
-          <CoconutTree x="85" y="290" scale=".62" />
-          <CoconutTree x="1090" y="250" scale=".7" />
-          <CoconutTree x="1030" y="404" scale=".48" />
-          <CoconutTree x="152" y="438" scale=".48" />
-
-          <path className="model-ground" d="M126 140L1004 68L1136 392L246 474Z" />
-          <path className="model-compound-wall" d="M130 140L1004 68L1136 392L246 474Z" />
-          <path className="model-inner-wall" d="M178 166L976 102L1072 360L276 432Z" />
-          <path className="model-path" d="M402 224L766 194L828 332L466 368Z" />
-          <path className="model-path-line" d="M428 242L748 216L798 318L482 348Z" />
-
-          <ModelBlock x={512} y={168} w={168} h={92} z={18} className="model-sreekovil" />
-          <path className="model-sanctum-cap" d="M548 142C566 104 626 98 646 140C658 164 634 188 598 190C560 190 536 164 548 142Z" />
-          <circle className="model-sanctum-ring" cx="600" cy="150" r="40" />
-          <path className="model-bronze" d="M600 80L612 142H588Z" />
-
-          <ModelBlock x={478} y={286} w={210} h={118} z={18} className="model-mandapam" />
-          <ModelBlock x={350} y={204} w={108} h={78} z={14} className="model-side-shrine" />
-          <ModelBlock x={724} y={180} w={108} h={78} z={14} className="model-side-shrine" />
-          <ModelBlock x={226} y={188} w={116} h={226} z={16} className="model-aux-room" />
-          <ModelBlock x={842} y={304} w={166} h={102} z={16} roof={false} flat className="model-office" />
-          <ModelBlock x={178} y={356} w={186} h={72} z={14} roof={false} flat className="model-waiting" />
-          <ModelBlock x={536} y={420} w={118} h={50} z={12} className="model-gopuram" />
-
-          <OilLamp x={604} y={418} />
-          <circle className="model-balikkal" cx="604" cy="382" r="10" />
-
-          <g className="model-water-tank" transform="translate(942 292)">
-            <ellipse cx="0" cy="0" rx="36" ry="17" />
-            <path d="M-36 0V38C-20 56 20 56 36 38V0" />
-            <ellipse cx="0" cy="38" rx="36" ry="17" />
-            <path d="M-28 -18V-40H28V-18" />
-          </g>
-          <g className="model-well" transform="translate(956 178)">
-            <ellipse cx="0" cy="0" rx="42" ry="20" />
-            <path d="M-42 0V50C-20 72 20 72 42 50V0" />
-            <ellipse cx="0" cy="50" rx="42" ry="20" />
-          </g>
-
-          <path className={isDay ? 'model-day-rays' : 'model-night-glow'} d="M126 140L1004 68L1136 392L246 474Z" />
-        </g>
+    <div className="hero-temple" style={layerStyle(parallax, -8)} aria-hidden="true">
+      <svg viewBox="0 0 900 260" role="img" aria-label="Kerala temple silhouette">
+        <path className="mountains" d="M0 205 C120 110 195 180 275 115 C365 42 430 142 510 88 C620 18 695 125 770 92 C825 68 870 110 900 92 L900 260 L0 260 Z" />
+        <path className="temple-fill" d="M110 218 L110 174 L150 174 L150 142 L246 78 L344 142 L344 174 L384 174 L384 218 Z" />
+        <path className="temple-roof" d="M88 174 L246 58 L406 174 Z" />
+        <path className="temple-roof" d="M136 142 L246 88 L356 142 Z" />
+        <path className="lamp" d="M500 218 L510 218 L510 90 L520 90 L520 218 L530 218 L530 228 L500 228 Z" />
+        <circle className={isDay ? 'lamp-glow day' : 'lamp-glow'} cx="515" cy="88" r="14" />
       </svg>
     </div>
   );
@@ -668,7 +582,7 @@ function HeroBackground({ sun, moon, sky, parallax }) {
       <Petals isDay={sky.isDay} />
       <Particles isDay={sky.isDay} />
       <Fog isDay={sky.isDay} />
-      <TempleArchitecturalModel isDay={sky.isDay} parallax={parallax} />
+      <TempleSilhouette isDay={sky.isDay} parallax={parallax} />
       <div className="hero-vignette" />
     </div>
   );
