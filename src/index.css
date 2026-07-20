@@ -65,6 +65,320 @@
   line-height: 1.7;
 }
 
+.heritage-navbar {
+  height: 80px;
+  background: transparent;
+}
+
+.heritage-navbar-scrolled {
+  border-bottom: 1px solid rgba(216, 164, 58, 0.34);
+  background: rgba(250, 247, 240, 0.82);
+  box-shadow: 0 14px 38px rgba(74, 51, 43, 0.08);
+  backdrop-filter: blur(18px);
+}
+
+.heritage-navbar-container {
+  display: flex;
+  width: 100%;
+  max-width: 1400px;
+  height: 100%;
+  margin: 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(0.75rem, 1.6vw, 1.75rem);
+  padding-inline: clamp(16px, 4vw, 48px);
+}
+
+.heritage-brand {
+  display: flex;
+  min-width: 0;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 0.85rem;
+  color: #4A332B;
+  outline: none;
+}
+
+.heritage-logo {
+  display: inline-flex;
+  width: 2.65rem;
+  height: 2.65rem;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(216, 164, 58, 0.86);
+  border-radius: 999px;
+  background: #6B1F1F;
+  color: #F5C255;
+  font-family: serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  box-shadow: 0 8px 20px rgba(107, 31, 31, 0.16);
+  transition: transform 240ms ease, box-shadow 240ms ease;
+}
+
+.heritage-brand:hover .heritage-logo,
+.heritage-brand:focus-visible .heritage-logo {
+  transform: rotate(10deg) scale(1.04);
+  box-shadow: 0 10px 24px rgba(216, 164, 58, 0.2);
+}
+
+.heritage-brand-name {
+  max-width: clamp(14rem, 27vw, 29rem);
+  overflow: hidden;
+  font-family: 'Noto Sans Malayalam', serif;
+  font-size: clamp(18px, 2vw, 30px);
+  font-weight: 800;
+  line-height: 1.16;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.heritage-desktop-nav {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(16px, 2vw, 40px);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.heritage-nav-link {
+  position: relative;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  padding-block: 0.35rem;
+  color: #4A332B;
+  font-family: 'Noto Sans Malayalam', serif;
+  font-size: clamp(14px, 1vw, 17px);
+  font-weight: 650;
+  line-height: 1;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  outline: none;
+  transition: color 220ms ease, transform 220ms ease;
+}
+
+.heritage-nav-link::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 1px;
+  background: #D8A43A;
+  content: "";
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 220ms ease;
+}
+
+.heritage-nav-link:hover,
+.heritage-nav-link:focus-visible {
+  color: #B87418;
+  transform: translateY(-1px);
+}
+
+.heritage-nav-link:hover::after,
+.heritage-nav-link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.heritage-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.heritage-donate-button,
+.heritage-mobile-donate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  border: 1px solid rgba(216, 164, 58, 0.78);
+  background: rgba(107, 31, 31, 0.94);
+  color: #FAF7F0;
+  font-family: 'Noto Sans Malayalam', serif;
+  font-size: 0.82rem;
+  font-weight: 800;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  outline: none;
+  transition: transform 220ms ease, background 220ms ease, box-shadow 220ms ease;
+}
+
+.heritage-donate-button {
+  min-height: 2.8rem;
+  border-radius: 999px;
+  padding: 0.8rem 1.15rem;
+  box-shadow: 0 12px 28px rgba(107, 31, 31, 0.18);
+}
+
+.heritage-donate-button:hover,
+.heritage-donate-button:focus-visible,
+.heritage-mobile-donate:hover,
+.heritage-mobile-donate:focus-visible {
+  background: #4A1414;
+  box-shadow: 0 14px 32px rgba(107, 31, 31, 0.24);
+  transform: translateY(-1px);
+}
+
+.heritage-menu-button {
+  display: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(216, 164, 58, 0.45);
+  border-radius: 999px;
+  background: rgba(250, 247, 240, 0.34);
+  color: #4A332B;
+  outline: none;
+  transition: background 220ms ease, border-color 220ms ease, transform 220ms ease;
+}
+
+.heritage-menu-button:hover,
+.heritage-menu-button:focus-visible {
+  border-color: rgba(216, 164, 58, 0.9);
+  background: rgba(216, 164, 58, 0.14);
+  transform: translateY(-1px);
+}
+
+.heritage-brand:focus-visible,
+.heritage-nav-link:focus-visible,
+.heritage-donate-button:focus-visible,
+.heritage-menu-button:focus-visible,
+.heritage-mobile-link:focus-visible,
+.heritage-mobile-donate:focus-visible {
+  outline: 2px solid rgba(216, 164, 58, 0.9);
+  outline-offset: 4px;
+}
+
+.heritage-menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  justify-content: flex-end;
+  background: rgba(42, 25, 18, 0.34);
+  backdrop-filter: blur(12px);
+}
+
+.heritage-mobile-menu {
+  width: 100vw;
+  height: 100%;
+  overflow-y: auto;
+  border-left: 1px solid rgba(216, 164, 58, 0.42);
+  background:
+    radial-gradient(circle at 20% 10%, rgba(216, 164, 58, 0.16), transparent 30%),
+    rgba(250, 247, 240, 0.94);
+  box-shadow: -24px 0 60px rgba(42, 25, 18, 0.22);
+  padding: clamp(1.2rem, 4vw, 2.25rem);
+}
+
+.heritage-mobile-link {
+  display: block;
+  border-bottom: 1px solid rgba(216, 164, 58, 0.22);
+  padding: 1rem 0;
+  color: #4A332B;
+  font-family: 'Noto Sans Malayalam', serif;
+  font-size: clamp(1.15rem, 4vw, 1.65rem);
+  font-weight: 800;
+  line-height: 1.2;
+  text-decoration: none;
+  outline: none;
+}
+
+.heritage-mobile-donate {
+  min-height: 3.3rem;
+  margin-top: 1.35rem;
+  border-radius: 1rem;
+  padding: 1rem 1.25rem;
+  font-size: 1rem;
+}
+
+@media (max-width: 1279px) and (min-width: 1024px) {
+  .heritage-navbar-container {
+    gap: 0.8rem;
+  }
+
+  .heritage-brand-name {
+    max-width: clamp(9.5rem, 18vw, 13rem);
+    font-size: clamp(17px, 1.55vw, 20px);
+  }
+
+  .heritage-desktop-nav {
+    gap: clamp(6px, 0.8vw, 10px);
+  }
+
+  .heritage-nav-link {
+    max-width: 4.7rem;
+    font-size: clamp(10px, 0.88vw, 12px);
+    font-weight: 700;
+  }
+
+  .heritage-donate-button {
+    min-height: 2.5rem;
+    padding: 0.72rem 0.85rem;
+    font-size: 0.72rem;
+  }
+}
+
+@media (max-width: 1023px) {
+  .heritage-desktop-nav {
+    display: none;
+  }
+
+  .heritage-menu-button {
+    display: inline-flex;
+  }
+
+  .heritage-brand {
+    flex: 1 1 auto;
+  }
+
+  .heritage-brand-name {
+    max-width: min(52vw, 28rem);
+  }
+}
+
+@media (max-width: 767px) {
+  .heritage-navbar {
+    height: 70px;
+  }
+
+  .heritage-navbar-container {
+    gap: 0.7rem;
+  }
+
+  .heritage-logo {
+    width: 2.45rem;
+    height: 2.45rem;
+    font-size: 0.75rem;
+  }
+
+  .heritage-brand-name {
+    max-width: calc(100vw - 8.5rem);
+    font-size: clamp(18px, 5vw, 22px);
+  }
+
+  .heritage-actions {
+    gap: 0;
+  }
+
+  .heritage-donate-button {
+    display: none;
+  }
+}
+
 .hero-cinematic {
   position: relative;
   min-height: 100vh;
