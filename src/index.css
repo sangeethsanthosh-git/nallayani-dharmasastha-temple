@@ -216,6 +216,8 @@
   color: var(--hero-cloud-color, rgba(255, 255, 255, 0.92));
   filter: drop-shadow(0 16px 24px rgba(255, 228, 180, .28));
   transition: color 1200ms ease, opacity 1200ms ease, filter 1200ms ease;
+  animation: hero-cloud-slow-drift var(--cloud-speed, 88s) linear infinite;
+  opacity: var(--cloud-opacity, .82);
 }
 
 .hero-cloud svg {
@@ -229,12 +231,12 @@
   filter: drop-shadow(0 10px 18px rgba(130, 166, 230, .2));
 }
 
-.hero-cloud-1 { left: 5%; top: 16%; opacity: .95; transform: scale(1); }
-.hero-cloud-2 { left: 30%; top: 10%; opacity: .84; transform: scale(.72); }
-.hero-cloud-3 { left: 47%; top: 28%; opacity: .86; transform: scale(.9); }
-.hero-cloud-4 { left: 10%; top: 41%; opacity: .68; transform: scale(.72); }
-.hero-cloud-5 { left: 70%; top: 8%; opacity: .76; transform: scale(.62); }
-.hero-cloud-6 { left: 58%; top: 20%; opacity: .88; transform: scale(1.08); }
+.hero-cloud-1 { left: 5%; top: 16%; --cloud-opacity: .86; --cloud-scale: 1; --cloud-speed: 112s; }
+.hero-cloud-2 { left: 30%; top: 10%; --cloud-opacity: .76; --cloud-scale: .72; --cloud-speed: 92s; animation-delay: -28s; }
+.hero-cloud-3 { left: 47%; top: 28%; --cloud-opacity: .78; --cloud-scale: .9; --cloud-speed: 126s; animation-delay: -62s; }
+.hero-cloud-4 { left: 10%; top: 41%; --cloud-opacity: .58; --cloud-scale: .72; --cloud-speed: 105s; animation-delay: -44s; }
+.hero-cloud-5 { left: 70%; top: 8%; --cloud-opacity: .66; --cloud-scale: .62; --cloud-speed: 118s; animation-delay: -78s; }
+.hero-cloud-6 { left: 58%; top: 20%; --cloud-opacity: .76; --cloud-scale: 1.08; --cloud-speed: 136s; animation-delay: -18s; }
 
 .hero-birds {
   position: absolute;
@@ -459,6 +461,11 @@
 @keyframes hero-cloud-drift {
   from { transform: translate3d(-12vw, 0, 0) scale(var(--cloud-scale, 1)); }
   to { transform: translate3d(150vw, 0, 0) scale(var(--cloud-scale, 1)); }
+}
+
+@keyframes hero-cloud-slow-drift {
+  from { transform: translate3d(-18vw, 0, 0) scale(var(--cloud-scale, 1)); }
+  to { transform: translate3d(118vw, 0, 0) scale(var(--cloud-scale, 1)); }
 }
 
 @keyframes hero-bird-cross {

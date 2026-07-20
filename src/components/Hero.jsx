@@ -57,16 +57,33 @@ function getPhaseName(phase) {
 
 function useAstronomicalTime() {
   const [now, setNow] = useState(() => new Date());
+  const [minuteStart, setMinuteStart] = useState(() => {
+    const date = new Date();
+    date.setSeconds(0, 0);
+    return date;
+  });
 
   useEffect(() => {
     let frameId;
-    let lastUpdate = 0;
 
-    const tick = (timestamp) => {
-      if (timestamp - lastUpdate > 1000) {
-        setNow(new Date());
-        lastUpdate = timestamp;
-      }
+    const tick = () => {
+      const current = new Date();
+      setNow(current);
+      setMinuteStart((previous) => {
+        if (
+          previous.getFullYear() === current.getFullYear() &&
+          previous.getMonth() === current.getMonth() &&
+          previous.getDate() === current.getDate() &&
+          previous.getHours() === current.getHours() &&
+          previous.getMinutes() === current.getMinutes()
+        ) {
+          return previous;
+        }
+
+        const nextMinute = new Date(current);
+        nextMinute.setSeconds(0, 0);
+        return nextMinute;
+      });
       frameId = window.requestAnimationFrame(tick);
     };
 
@@ -74,56 +91,131 @@ function useAstronomicalTime() {
     return () => window.cancelAnimationFrame(frameId);
   }, []);
 
-  return now;
+  return {
+    now,
+    minuteStart,
+    minuteProgress: clamp((now.getTime() - minuteStart.getTime()) / 60000, 0, 1),
+  };
 }
 
-function useSunPosition(now) {
-  return useMemo(() => {
-    const times = SunCalc.getTimes(now, templeCoordinates.latitude, templeCoordinates.longitude);
-    const position = SunCalc.getPosition(now, templeCoordinates.latitude, templeCoordinates.longitude);
-    const mapped = positionFromAltitudeAzimuth(position.altitude, position.azimuth);
-    const aboveHorizon = mapped.altitudeDeg > horizonAltitude;
-    const daylightStrength = clamp((mapped.altitudeDeg + 6) / 42, 0, 1);
-    const goldenStrength = aboveHorizon ? clamp(1 - Math.abs(mapped.altitudeDeg - 8) / 18, 0, 1) : 0;
+function interpolateNumber(from, to, progress) {
+  return from + (to - from) * progress;
+}
+
+function interpolatePosition(from, to, progress) {
+  return {
+    left: interpolateNumber(from.left, to.left, progress),
+    top: interpolateNumber(from.top, to.top, progress),
+    altitudeDeg: interpolateNumber(from.altitudeDeg, to.altitudeDeg, progress),
+    azimuthDeg: interpolateNumber(from.azimuthDeg, to.azimuthDeg, progress),
+    altitude: interpolateNumber(from.altitude, to.altitude, progress),
+    azimuth: interpolateNumber(from.azimuth, to.azimuth, progress),
+  };
+}
+
+function calculateSunSnapshot(date) {
+  const position = SunCalc.getPosition(date, templeCoordinates.latitude, templeCoordinates.longitude);
+  const mapped = positionFromAltitudeAzimuth(position.altitude, position.azimuth);
+
+  return {
+    ...mapped,
+    altitude: position.altitude,
+    azimuth: position.azimuth,
+  };
+}
+
+function calculateMoonSnapshot(date) {
+  const position = SunCalc.getMoonPosition(date, templeCoordinates.latitude, templeCoordinates.longitude);
+  const mapped = positionFromAltitudeAzimuth(position.altitude, position.azimuth, 0);
+
+  return {
+    ...mapped,
+    altitude: position.altitude,
+    azimuth: position.azimuth,
+    distance: position.distance,
+    parallacticAngle: position.parallacticAngle,
+  };
+}
+
+function useSunPosition(astroTime) {
+  const minuteData = useMemo(() => {
+    const nextMinute = new Date(astroTime.minuteStart.getTime() + 60000);
+    const times = SunCalc.getTimes(astroTime.minuteStart, templeCoordinates.latitude, templeCoordinates.longitude);
 
     return {
-      ...mapped,
-      altitude: position.altitude,
-      azimuth: position.azimuth,
-      aboveHorizon,
-      daylightStrength,
-      goldenStrength,
+      current: calculateSunSnapshot(astroTime.minuteStart),
+      next: calculateSunSnapshot(nextMinute),
       sunrise: times.sunrise,
       solarNoon: times.solarNoon,
       sunset: times.sunset,
     };
-  }, [now]);
+  }, [astroTime.minuteStart]);
+
+  const interpolated = interpolatePosition(minuteData.current, minuteData.next, astroTime.minuteProgress);
+  const aboveHorizon =
+    astroTime.now >= minuteData.sunrise &&
+    astroTime.now <= minuteData.sunset &&
+    interpolated.altitudeDeg > horizonAltitude;
+  const daylightStrength = clamp((interpolated.altitudeDeg + 6) / 42, 0, 1);
+  const goldenStrength = aboveHorizon ? clamp(1 - Math.abs(interpolated.altitudeDeg - 8) / 18, 0, 1) : 0;
+
+  return {
+    ...interpolated,
+    aboveHorizon,
+    daylightStrength,
+    goldenStrength,
+    sunrise: minuteData.sunrise,
+    solarNoon: minuteData.solarNoon,
+    sunset: minuteData.sunset,
+  };
 }
 
-function useMoonPosition(now) {
+function useMoonPhase(astroTime) {
   return useMemo(() => {
-    const position = SunCalc.getMoonPosition(now, templeCoordinates.latitude, templeCoordinates.longitude);
-    const illumination = SunCalc.getMoonIllumination(now);
-    const times = SunCalc.getMoonTimes(now, templeCoordinates.latitude, templeCoordinates.longitude);
-    const mapped = positionFromAltitudeAzimuth(position.altitude, position.azimuth, 0);
+    const illumination = SunCalc.getMoonIllumination(astroTime.minuteStart);
 
     return {
-      ...mapped,
-      altitude: position.altitude,
-      azimuth: position.azimuth,
-      aboveHorizon: mapped.altitudeDeg > 0,
-      distance: position.distance,
-      parallacticAngle: position.parallacticAngle,
       fraction: illumination.fraction,
       phase: illumination.phase,
       angle: illumination.angle,
       phaseName: getPhaseName(illumination.phase),
+    };
+  }, [astroTime.minuteStart]);
+}
+
+function useMoonPosition(astroTime, moonPhase, sun) {
+  const minuteData = useMemo(() => {
+    const nextMinute = new Date(astroTime.minuteStart.getTime() + 60000);
+    const times = SunCalc.getMoonTimes(astroTime.minuteStart, templeCoordinates.latitude, templeCoordinates.longitude);
+
+    return {
+      current: calculateMoonSnapshot(astroTime.minuteStart),
+      next: calculateMoonSnapshot(nextMinute),
       moonrise: times.rise,
       moonset: times.set,
       alwaysUp: times.alwaysUp,
       alwaysDown: times.alwaysDown,
     };
-  }, [now]);
+  }, [astroTime.minuteStart]);
+
+  const interpolated = interpolatePosition(minuteData.current, minuteData.next, astroTime.minuteProgress);
+  const aboveHorizon = interpolated.altitudeDeg > 0;
+  const afterMoonrise = !minuteData.moonrise || astroTime.now >= minuteData.moonrise || minuteData.alwaysUp;
+  const beforeMoonset = !minuteData.moonset || astroTime.now <= minuteData.moonset || minuteData.alwaysUp;
+  const visible = !sun.aboveHorizon && aboveHorizon && afterMoonrise && beforeMoonset && !minuteData.alwaysDown;
+
+  return {
+    ...interpolated,
+    distance: interpolateNumber(minuteData.current.distance, minuteData.next.distance, astroTime.minuteProgress),
+    parallacticAngle: interpolateNumber(minuteData.current.parallacticAngle, minuteData.next.parallacticAngle, astroTime.minuteProgress),
+    aboveHorizon,
+    visible,
+    ...moonPhase,
+    moonrise: minuteData.moonrise,
+    moonset: minuteData.moonset,
+    alwaysUp: minuteData.alwaysUp,
+    alwaysDown: minuteData.alwaysDown,
+  };
 }
 
 function useSkyGradient(sun) {
@@ -348,7 +440,7 @@ function Sun({ sun, parallax }) {
 }
 
 function Moon({ moon, parallax }) {
-  if (!moon.aboveHorizon) return null;
+  if (!moon.visible) return null;
 
   return (
     <div
@@ -556,9 +648,10 @@ function HeroContent({ isDay }) {
 }
 
 export default function Hero() {
-  const now = useAstronomicalTime();
-  const sun = useSunPosition(now);
-  const moon = useMoonPosition(now);
+  const astroTime = useAstronomicalTime();
+  const sun = useSunPosition(astroTime);
+  const moonPhase = useMoonPhase(astroTime);
+  const moon = useMoonPosition(astroTime, moonPhase, sun);
   const sky = useSkyGradient(sun);
   const parallax = useParallax();
   const audio = useAudio(sky.isDay);
