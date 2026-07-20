@@ -13,12 +13,13 @@ function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
 }
 
-function radiansToDegrees(value) {
-  return (value * 180) / Math.PI;
+function toDegrees(value) {
+  return Math.abs(value) <= Math.PI * 2 ? (value * 180) / Math.PI : value;
 }
 
 function azimuthFromNorth(azimuth) {
-  return (radiansToDegrees(azimuth) + 180 + 360) % 360;
+  const degrees = toDegrees(azimuth);
+  return ((degrees % 360) + 360) % 360;
 }
 
 function formatAstroTime(date) {
@@ -31,7 +32,7 @@ function formatAstroTime(date) {
 }
 
 function positionFromAltitudeAzimuth(altitude, azimuth, horizon = horizonAltitude) {
-  const altitudeDeg = radiansToDegrees(altitude);
+  const altitudeDeg = toDegrees(altitude);
   const azimuthDeg = azimuthFromNorth(azimuth);
   const eastToWestProgress = clamp((azimuthDeg - 66) / 228, 0, 1);
   const altitudeProgress = clamp((altitudeDeg - horizon) / 86, 0, 1);
@@ -453,7 +454,7 @@ function Moon({ moon, parallax }) {
       }}
     >
       <span className="hero-moon-glow" style={{ opacity: 0.22 + moon.fraction * 0.65 }} />
-      <div className="hero-moon" style={{ transform: `rotate(${radiansToDegrees(moon.angle)}deg)` }}>
+      <div className="hero-moon" style={{ transform: `rotate(${toDegrees(moon.angle)}deg)` }}>
         <span className="hero-moon-crater crater-1" />
         <span className="hero-moon-crater crater-2" />
         <span className="hero-moon-crater crater-3" />
