@@ -320,54 +320,168 @@
   background: linear-gradient(0deg, rgba(158, 178, 202, .2), transparent);
 }
 
-.hero-temple {
+.hero-temple-model {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -2px;
-  height: 34vh;
-  opacity: .92;
+  left: 50%;
+  bottom: -5.5rem;
+  z-index: 9;
+  width: min(92vw, 78rem);
+  height: clamp(18rem, 42vh, 32rem);
+  opacity: calc(.22 + var(--hero-night, 0) * .12);
+  transform: translateX(-50%);
   will-change: transform;
+  pointer-events: none;
+  transition: opacity 2200ms ease, filter 2200ms ease;
+  filter:
+    saturate(calc(.78 + var(--hero-warmth, 0) * .22))
+    brightness(calc(.78 + var(--hero-light, 1) * .2))
+    drop-shadow(0 18px 22px rgba(30, 18, 8, calc(.12 + var(--hero-night, 0) * .12)));
 }
 
-.hero-temple svg {
+.hero-temple-model svg {
   width: 100%;
   height: 100%;
   display: block;
+  overflow: visible;
 }
 
-.hero-temple .mountains {
-  fill: rgba(30, 55, 62, .42);
+.model-float {
+  animation: hero-model-float 8s ease-in-out infinite alternate;
+  transform-origin: 50% 64%;
 }
 
-.is-night .hero-temple .mountains {
-  fill: rgba(6, 17, 28, .72);
+.model-ground {
+  fill: url(#modelGround);
+  stroke: rgba(248, 245, 238, calc(.2 + var(--hero-night, 0) * .42));
+  stroke-width: 2;
 }
 
-.hero-temple .temple-fill {
-  fill: rgba(54, 27, 17, .78);
+.model-ground-a { stop-color: rgba(218, 192, 142, .76); }
+.model-ground-b { stop-color: rgba(157, 119, 72, .52); }
+
+.is-night .model-ground-a { stop-color: rgba(17, 39, 69, .68); }
+.is-night .model-ground-b { stop-color: rgba(5, 15, 30, .62); }
+
+.model-compound-wall,
+.model-inner-wall,
+.model-path,
+.model-path-line {
+  fill: none;
+  stroke: rgba(248, 245, 238, calc(.34 + var(--hero-night, 0) * .4));
+  stroke-width: 6;
 }
 
-.hero-temple .temple-roof {
-  fill: rgba(91, 48, 25, .78);
+.model-inner-wall {
+  stroke-width: 2;
+  opacity: .84;
 }
 
-.is-night .hero-temple .temple-fill,
-.is-night .hero-temple .temple-roof {
-  fill: rgba(9, 8, 9, .88);
+.model-path {
+  stroke-width: 3;
+  stroke: rgba(248, 245, 238, calc(.28 + var(--hero-night, 0) * .5));
 }
 
-.hero-temple .lamp {
-  fill: rgba(60, 31, 18, .92);
+.model-path-line {
+  stroke-width: 1.5;
+  stroke: rgba(255, 255, 255, calc(.28 + var(--hero-night, 0) * .56));
 }
 
-.hero-temple .lamp-glow {
-  fill: rgba(255, 180, 69, .9);
-  filter: drop-shadow(0 0 14px rgba(255, 174, 56, .9));
+.model-wall-side {
+  fill: rgba(188, 148, 98, .78);
+  stroke: rgba(255, 255, 255, calc(.22 + var(--hero-night, 0) * .52));
+  stroke-width: 1.2;
 }
 
-.hero-temple .lamp-glow.day {
-  opacity: .45;
+.model-wall-front,
+.model-wall-left {
+  fill: rgba(137, 100, 65, .58);
+  stroke: rgba(255, 255, 255, calc(.18 + var(--hero-night, 0) * .5));
+  stroke-width: 1.1;
+}
+
+.model-flat-roof {
+  fill: rgba(210, 199, 179, .68);
+  stroke: rgba(255, 255, 255, calc(.2 + var(--hero-night, 0) * .55));
+  stroke-width: 1.2;
+}
+
+.model-roof {
+  fill: rgba(141, 64, 38, .74);
+  stroke: rgba(255, 255, 255, calc(.18 + var(--hero-night, 0) * .55));
+  stroke-width: 1.2;
+}
+
+.model-roof-ridge {
+  fill: none;
+  stroke: rgba(200, 163, 90, calc(.38 + var(--hero-night, 0) * .22));
+  stroke-width: 1.2;
+}
+
+.model-sanctum-cap {
+  fill: rgba(190, 142, 86, .72);
+  stroke: rgba(200, 163, 90, calc(.45 + var(--hero-night, 0) * .32));
+  stroke-width: 1.8;
+}
+
+.model-sanctum-ring,
+.model-bronze {
+  fill: rgba(183, 127, 34, .68);
+  stroke: rgba(248, 245, 238, calc(.2 + var(--hero-night, 0) * .44));
+  stroke-width: 1.5;
+}
+
+.model-water-tank,
+.model-well {
+  fill: rgba(104, 99, 91, .52);
+  stroke: rgba(248, 245, 238, calc(.28 + var(--hero-night, 0) * .55));
+  stroke-width: 1.4;
+}
+
+.model-balikkal {
+  fill: rgba(200, 163, 90, .74);
+  stroke: rgba(255, 255, 255, .5);
+}
+
+.model-lamp-glow {
+  fill: rgba(255, 179, 63, calc(.32 + var(--hero-night, 0) * .55));
+  filter: drop-shadow(0 0 calc(8px + var(--hero-night, 0) * 12px) rgba(255, 179, 63, .9));
+}
+
+.model-tree-trunk,
+.model-tree-leaf {
+  fill: none;
+  stroke: rgba(248, 245, 238, calc(.16 + var(--hero-night, 0) * .24));
+  stroke-width: 2;
+}
+
+.model-fog-base {
+  fill: rgba(248, 245, 238, calc(.1 + var(--hero-night, 0) * .08));
+  filter: blur(8px);
+}
+
+.model-day-rays,
+.model-night-glow {
+  fill: none;
+  pointer-events: none;
+}
+
+.model-night-glow {
+  stroke: rgba(255, 255, 255, calc(var(--hero-night, 0) * .48));
+  stroke-width: 2;
+  filter: drop-shadow(0 0 8px rgba(142, 197, 255, .45));
+}
+
+.is-night .model-wall-side,
+.is-night .model-wall-front,
+.is-night .model-wall-left,
+.is-night .model-flat-roof,
+.is-night .model-roof,
+.is-night .model-sanctum-cap {
+  fill: rgba(15, 31, 53, .72);
+}
+
+.is-night .model-roof {
+  fill: rgba(55, 35, 40, .58);
 }
 
 .hero-ayyappa {
@@ -494,6 +608,11 @@
   to { opacity: .88; }
 }
 
+@keyframes hero-model-float {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, -4px, 0); }
+}
+
 @media (max-width: 1024px) {
   .hero-content-shell {
     padding-top: 8.5rem;
@@ -523,8 +642,10 @@
     top: 16%;
   }
 
-  .hero-temple {
-    height: 28vh;
+  .hero-temple-model {
+    bottom: -6rem;
+    width: 120vw;
+    height: 24rem;
   }
 
   .hero-cloud {
@@ -637,8 +758,11 @@
   .hero-cloud-5 { left: 72%; top: 5%; transform: scale(.52); }
   .hero-cloud-6 { display: none; }
 
-  .hero-temple {
-    height: 21vh;
+  .hero-temple-model {
+    bottom: -4.5rem;
+    width: 150vw;
+    height: 19rem;
+    opacity: calc(.18 + var(--hero-night, 0) * .12);
   }
 
   .hero-ayyappa {
