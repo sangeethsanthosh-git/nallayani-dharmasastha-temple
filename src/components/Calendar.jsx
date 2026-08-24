@@ -1,28 +1,25 @@
-import React, { useState, useEffect } from 'react';
-import { Sun, Sunset, ChevronLeft, ChevronRight } from 'lucide-react';
+import React, { useState } from 'react';
+import { Sun, Sunset, ChevronLeft, ChevronRight, Moon, Sparkles } from 'lucide-react';
+import * as SunCalc from 'suncalc';
+import { TEMPLE_COORDINATES } from '../config/templeConfig';
 import { calendarMonthlyData } from '../data/templeData';
 
 export default function Calendar() {
   const [selectedDate, setSelectedDate] = useState("2026-07-19");
   const [currentMonthKey] = useState("2026-07");
-  const [apiSunrise, setApiSunrise] = useState(null);
-  const [apiSunset, setApiSunset] = useState(null);
 
-  useEffect(() => {
-    fetch('https://api.sunrise-sunset.org/json?lat=8.8932&lng=76.6141&formatted=0')
-      .then(res => res.json())
-      .then(data => {
-        if (data && data.results) {
-          const sunriseUTC = new Date(data.results.sunrise);
-          const sunsetUTC = new Date(data.results.sunset);
-          setApiSunrise(sunriseUTC.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
-          setApiSunset(sunsetUTC.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
-        }
-      })
-      .catch(err => {
-        console.log("Sunrise API offline fallback:", err);
-      });
-  }, []);
+  // Calculate local astronomical times for the selected date
+  const selDateObj = new Date(selectedDate);
+  const sunTimes = SunCalc.getTimes(selDateObj, TEMPLE_COORDINATES.latitude, TEMPLE_COORDINATES.longitude);
+  const moonIllum = SunCalc.getMoonIllumination(selDateObj);
+
+  const formatTime = (d) => {
+    if (!d || Number.isNaN(d.getTime())) return '--';
+    return new Intl.DateTimeFormat('en-IN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' }).format(d);
+  };
+
+  const calculatedSunrise = formatTime(sunTimes.sunrise);
+  const calculatedSunset = formatTime(sunTimes.sunset);
 
   const monthData = calendarMonthlyData[currentMonthKey] || {
     monthName: "കർക്കടകം 1201",
@@ -33,8 +30,8 @@ export default function Calendar() {
     malayalamDate: "കർക്കടകം 04",
     tithi: "ചതുർത്ഥി",
     nakshatram: "ഉത്രം",
-    sunrise: apiSunrise || "06:12 AM",
-    sunset: apiSunset || "06:45 PM",
+    sunrise: calculatedSunrise,
+    sunset: calculatedSunset,
     rahu: "04:30 PM - 06:00 PM",
     gulika: "03:00 PM - 04:30 PM",
     yamagandam: "12:00 PM - 01:30 PM",
@@ -65,10 +62,11 @@ export default function Calendar() {
           <h2 className="text-4xl sm:text-6xl font-bold font-serif text-[#6B1F1F] tracking-tight leading-[1.1] mt-2 mb-6">
             ഡിജിറ്റൽ ക്ഷേത്ര കലണ്ടർ
           </h2>
-          <div className="w-24 h-px bg-[#D8A43A]"></div>
+          <p className="font-serif text-xl text-[#B87418]">Temple Digital Calendar & Panchangam</p>
+          <div className="w-24 h-px bg-[#D8A43A] my-6"></div>
         </div>
 
-        <div className="editorial-frame bg-[#FAF7F0] rounded-2xl p-5 sm:p-10 lg:p-20 shadow-xl grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12 relative">
+        <div className="editorial-frame bg-[#FAF7F0] rounded-2xl p-5 sm:p-10 lg:p-14 shadow-xl grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12 relative">
           
           <div className="lg:col-span-1 lg:border-r border-[#E8D9B5] pr-0 lg:pr-8 flex flex-col justify-between">
             <div>
@@ -77,10 +75,10 @@ export default function Calendar() {
                   {monthData.monthName}
                 </h3>
                 <div className="flex items-center gap-2">
-                  <button className="p-2 rounded-lg bg-[#E8D9B5]/40 text-[#4A332B] hover:bg-[#D8A43A]/20 transition-colors">
+                  <button className="p-2 rounded-lg bg-[#E8D9B5]/40 text-[#4A332B] hover:bg-[#D8A43A]/20 transition-colors" aria-label="Previous month">
                     <ChevronLeft className="w-4 h-4" />
                   </button>
-                  <button className="p-2 rounded-lg bg-[#E8D9B5]/40 text-[#4A332B] hover:bg-[#D8A43A]/20 transition-colors">
+                  <button className="p-2 rounded-lg bg-[#E8D9B5]/40 text-[#4A332B] hover:bg-[#D8A43A]/20 transition-colors" aria-label="Next month">
                     <ChevronRight className="w-4 h-4" />
                   </button>
                 </div>
@@ -99,88 +97,102 @@ export default function Calendar() {
                       onClick={() => setSelectedDate(d.date)}
                       className={`p-3.5 rounded-xl text-left font-serif transition-all border relative ${
                         isSelected
-                          ? 'bg-[#6B1F1F] text-[#FAF7F0] border-[#D8A43A] shadow-md font-bold'
-                          : d.isToday
-                          ? 'bg-[#E8D9B5]/50 text-[#4A332B] border-[#D8A43A] shadow-gold font-bold'
-                          : 'bg-[#FAF7F0] text-[#4A332B] border-[#E8D9B5] hover:bg-[#D8A43A]/10'
+                          ? 'bg-[#6B1F1F] text-[#FAF7F0] border-[#D8A43A] shadow-md'
+                          : 'bg-[#FFFDF7] text-[#4A332B] hover:bg-[#E8D9B5]/40 border-[#D8A43A]/30'
                       }`}
                     >
-                      {d.isSpecial && (
-                        <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#D8A43A]" title="വിശേഷ ദിവസം"></span>
-                      )}
-                      <div className="text-[11px] opacity-80">ജൂലൈ {d.dayNum}</div>
-                      <div className="text-sm font-bold">{d.malayalam}</div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm font-bold">{d.malayalam}</span>
+                        {d.isSpecial && (
+                          <span className={`w-2 h-2 rounded-full ${isSelected ? 'bg-[#F5C255]' : 'bg-[#6B1F1F]'}`} />
+                        )}
+                      </div>
+                      <div className={`text-[11px] mt-1 ${isSelected ? 'text-[#F5C255]' : 'text-[#4A332B]/60'}`}>
+                        {d.date}
+                      </div>
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            <div className="mt-8 pt-4 border-t border-[#E8D9B5] text-xs font-serif text-[#4A332B]/70 text-center">
-              സ്വർണ്ണ നിറത്തിൽ കാണിച്ചിരിക്കുന്നവ വിശേഷ ദിവസങ്ങൾ
+            <div className="mt-8 pt-4 border-t border-[#E8D9B5] text-xs font-serif text-[#4A332B]/70">
+              * ഉത്സവങ്ങളും പൂജാവിശേഷങ്ങളും തീയതിക്കനുസരിച്ച് മാറാവുന്നതാണ്.
             </div>
           </div>
 
-          <div className="lg:col-span-2 flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between mb-8 pb-4 border-b border-[#E8D9B5]">
-                <div>
-                  <span className="section-index">[7.1] പഞ്ചാംഗ വിവരങ്ങൾ</span>
-                  <h3 className="text-xl sm:text-2xl font-bold font-serif text-[#6B1F1F]">
-                    {currentDayInfo.malayalamDate}
-                  </h3>
-                </div>
+          <div className="lg:col-span-2 space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#E8D9B5]">
+              <div>
+                <span className="text-xs font-serif uppercase tracking-widest text-[#B87418]">തിരഞ്ഞെടുത്ത ദിവസം</span>
+                <h4 className="text-2xl sm:text-3xl font-bold font-serif text-[#6B1F1F] mt-1">
+                  {currentDayInfo.malayalamDate}
+                </h4>
               </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8">
-                
-                <div className="bg-[#E8D9B5]/30 p-6 rounded-xl border border-[#D8A43A]/40">
-                  <div className="text-xs font-serif font-bold text-[#6B1F1F] uppercase tracking-wider mb-2">നക്ഷത്രം & തിഥി</div>
-                  <div className="text-base font-serif font-bold text-[#4A332B] mb-1">നക്ഷത്രം: {currentDayInfo.nakshatram}</div>
-                  <div className="text-sm font-serif text-[#4A332B]/80">തിഥി: {currentDayInfo.tithi}</div>
-                </div>
-
-                <div className="bg-[#E8D9B5]/30 p-6 rounded-xl border border-[#D8A43A]/40">
-                  <div className="text-xs font-serif font-bold text-[#6B1F1F] uppercase tracking-wider mb-2">സൂര്യോദയം & അസ്തമയം</div>
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6 mt-3">
-                    <div className="flex items-center gap-2 text-sm font-serif font-bold text-[#4A332B]">
-                      <Sun className="w-4 h-4 text-[#D8A43A]" />
-                      <span>{apiSunrise || currentDayInfo.sunrise}</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-sm font-serif font-bold text-[#4A332B]">
-                      <Sunset className="w-4 h-4 text-[#D8A43A]" />
-                      <span>{apiSunset || currentDayInfo.sunset}</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-[#E8D9B5]/30 p-6 rounded-xl border border-[#D8A43A]/40 sm:col-span-2">
-                  <div className="text-xs font-serif font-bold text-[#6B1F1F] uppercase tracking-wider mb-3">മുഹൂർത്തങ്ങൾ</div>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-serif text-[#4A332B]">
-                    <div className="bg-[#FAF7F0] p-3 rounded-lg border border-[#E8D9B5]">
-                      <strong>രാഹുകാലം:</strong> {currentDayInfo.rahu}
-                    </div>
-                    <div className="bg-[#FAF7F0] p-3 rounded-lg border border-[#E8D9B5]">
-                      <strong>ഗുളികൻ:</strong> {currentDayInfo.gulika}
-                    </div>
-                    <div className="bg-[#FAF7F0] p-3 rounded-lg border border-[#E8D9B5]">
-                      <strong>യമഗണ്ഡം:</strong> {currentDayInfo.yamagandam}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-[#E8D9B5]/30 p-6 rounded-xl border border-[#D8A43A]/40 sm:col-span-2">
-                  <div className="text-xs font-serif font-bold text-[#6B1F1F] uppercase tracking-wider mb-1">വിശേഷ പൂജകളും ഉത്സവവും</div>
-                  <div className="text-sm font-serif font-bold text-[#4A332B] mb-1">പൂജ: {currentDayInfo.pooja}</div>
-                  <div className="text-xs font-serif text-[#B87418] font-bold">ഉത്സവം: {currentDayInfo.festival}</div>
-                </div>
-
+              <div className="text-right">
+                <span className="text-xs font-serif text-[#4A332B]/60">നക്ഷത്രം & തിഥി</span>
+                <p className="text-base font-serif font-bold text-[#4A332B]">
+                  {currentDayInfo.nakshatram} ({currentDayInfo.tithi})
+                </p>
               </div>
             </div>
 
-            <div className="pt-4 border-t border-[#E8D9B5] text-xs font-serif text-[#6B1F1F] text-center font-bold">
-              സ്വാമിയേ ശരണം അയ്യപ്പാ
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="editorial-frame bg-[#FFFDF7] p-4 rounded-xl">
+                <div className="flex items-center gap-2 text-xs font-serif text-[#B87418] mb-1">
+                  <Sun className="w-4 h-4 text-amber-500" />
+                  <span>സൂര്യോദയം</span>
+                </div>
+                <p className="font-serif font-bold text-lg text-[#4A332B]">{calculatedSunrise}</p>
+              </div>
+
+              <div className="editorial-frame bg-[#FFFDF7] p-4 rounded-xl">
+                <div className="flex items-center gap-2 text-xs font-serif text-[#B87418] mb-1">
+                  <Sunset className="w-4 h-4 text-orange-600" />
+                  <span>സൂര്യാസ്തമയം</span>
+                </div>
+                <p className="font-serif font-bold text-lg text-[#4A332B]">{calculatedSunset}</p>
+              </div>
+
+              <div className="editorial-frame bg-[#FFFDF7] p-4 rounded-xl">
+                <div className="flex items-center gap-2 text-xs font-serif text-[#B87418] mb-1">
+                  <Moon className="w-4 h-4 text-indigo-500" />
+                  <span>ചന്ദ്രിക (Illum)</span>
+                </div>
+                <p className="font-serif font-bold text-lg text-[#4A332B]">{Math.round(moonIllum.fraction * 100)}%</p>
+              </div>
             </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+              <div className="bg-[#E8D9B5]/20 p-4 rounded-xl border border-[#D8A43A]/30">
+                <span className="text-xs font-serif uppercase tracking-wider text-[#6B1F1F] font-bold block mb-1">രാഹുകാലം</span>
+                <span className="text-sm font-serif text-[#4A332B]">{currentDayInfo.rahu}</span>
+              </div>
+              <div className="bg-[#E8D9B5]/20 p-4 rounded-xl border border-[#D8A43A]/30">
+                <span className="text-xs font-serif uppercase tracking-wider text-[#6B1F1F] font-bold block mb-1">ഗുളികകാലം</span>
+                <span className="text-sm font-serif text-[#4A332B]">{currentDayInfo.gulika}</span>
+              </div>
+              <div className="bg-[#E8D9B5]/20 p-4 rounded-xl border border-[#D8A43A]/30">
+                <span className="text-xs font-serif uppercase tracking-wider text-[#6B1F1F] font-bold block mb-1">യമഗണ്ഡം</span>
+                <span className="text-sm font-serif text-[#4A332B]">{currentDayInfo.yamagandam}</span>
+              </div>
+            </div>
+
+            <div className="editorial-frame bg-[#FFFDF7] p-5 rounded-xl space-y-3 mt-4">
+              <div className="flex items-center gap-2 text-sm font-serif font-bold text-[#6B1F1F]">
+                <Sparkles className="w-4 h-4 text-[#B87418]" />
+                <span>പ്രത്യേക പൂജകളും ചടങ്ങുകളും</span>
+              </div>
+              <p className="text-sm font-serif text-[#4A332B]/85 leading-relaxed">
+                {currentDayInfo.pooja}
+              </p>
+              {currentDayInfo.festival && (
+                <div className="pt-2 border-t border-[#D8A43A]/20 text-xs font-serif text-[#B87418] font-semibold">
+                  വിശേഷം: {currentDayInfo.festival}
+                </div>
+              )}
+            </div>
+
           </div>
 
         </div>

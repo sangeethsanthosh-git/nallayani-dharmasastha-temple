@@ -1,85 +1,138 @@
 import React from 'react';
-import { MapPin, Phone, Mail, ExternalLink, Clock } from 'lucide-react';
-import { templeInfo } from '../data/templeData';
+import { MapPin, Phone, Mail, ExternalLink, Clock, MessageCircle } from 'lucide-react';
+import { FaWhatsapp } from 'react-icons/fa';
+import {
+  TEMPLE_NAME_ML,
+  TEMPLE_ADDRESS_ML,
+  TEMPLE_ADDRESS_EN,
+  TEMPLE_PHONE,
+  TEMPLE_EMAIL,
+  WHATSAPP_NUMBER,
+  GOOGLE_MAPS_URL,
+  GOOGLE_MAPS_EMBED_URL,
+  DARSHAN_TIMINGS
+} from '../config/templeConfig';
 
-export default function Contact() {
+const Contact = () => {
   return (
-    <section id="contact" className="py-20 sm:py-24 lg:py-32 bg-[#FAF7F0] text-[#4A332B] relative paper-texture">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-16">
-        
-        {/* Header */}
-        <div className="mb-12 sm:mb-16 lg:mb-24">
-          <span className="section-index">[10] വഴികാട്ടി // ബന്ധപ്പെടുക</span>
-          <h2 className="text-4xl sm:text-6xl font-bold font-serif text-[#6B1F1F] tracking-tight leading-[1.1] mt-2 mb-6">
-            സന്നിധാനത്തേക്ക് എത്തുക
-          </h2>
-          <div className="w-24 h-px bg-[#D8A43A]"></div>
+    <section id="contact" className="py-20 paper-texture relative border-y-2 border-brassgold/20">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 editorial-frame">
+        {/* Section Header */}
+        <div className="mb-4">
+          <span className="section-index text-sm tracking-widest text-templemaroon uppercase font-bold">
+            [10] വഴികാട്ടി // Contact Us
+          </span>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        {/* Title */}
+        <h2 className="text-4xl md:text-5xl font-malayalam text-templebrown mb-12 border-b-2 border-brassgold pb-4 inline-block">
+          സന്നിധാനത്തേക്ക് എത്തുക
+        </h2>
+
+        {/* Two-Column Layout */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8">
           
-          <div className="lg:col-span-5 editorial-frame bg-[#E8D9B5]/20 p-5 sm:p-12 rounded-2xl shadow-sm">
-            <h3 className="text-2xl font-bold font-serif text-[#6B1F1F] mb-8">
-              ക്ഷേത്ര വിലാസം & സമയങ്ങൾ
-            </h3>
+          {/* LEFT: Contact Information (5 columns) */}
+          <div className="lg:col-span-5 space-y-8">
+            <div className="bg-ivory/50 p-6 rounded-lg border border-brassgold/30 shadow-sm backdrop-blur-sm">
+              <h3 className="text-2xl font-malayalam text-templemaroon mb-6 border-b border-brassgold/30 pb-2">
+                വിവരങ്ങൾ
+              </h3>
+              
+              <div className="space-y-6">
+                {/* Address */}
+                <div className="flex items-start">
+                  <MapPin className="w-6 h-6 text-brassgold mr-4 flex-shrink-0 mt-1" />
+                  <div>
+                    <h4 className="font-bold text-templebrown font-malayalam text-lg">{TEMPLE_NAME_ML}</h4>
+                    <p className="text-templebrown/80 font-malayalam leading-relaxed whitespace-pre-line mt-1">
+                      {TEMPLE_ADDRESS_ML}
+                    </p>
+                    <p className="text-templebrown/60 text-sm mt-2">
+                      {TEMPLE_ADDRESS_EN}
+                    </p>
+                  </div>
+                </div>
 
-            <div className="space-y-6 mb-10">
-              <div className="flex items-start gap-4">
-                <MapPin className="w-5 h-5 text-[#B87418] shrink-0 mt-1" />
-                <p className="text-base font-serif text-[#4A332B]/90 leading-relaxed">
-                  {templeInfo.address}
-                </p>
-              </div>
+                {/* Phone */}
+                <div className="flex items-center">
+                  <Phone className="w-6 h-6 text-brassgold mr-4 flex-shrink-0" />
+                  <a href={`tel:${TEMPLE_PHONE}`} className="text-templebrown hover:text-templemaroon transition-colors duration-200">
+                    {TEMPLE_PHONE}
+                  </a>
+                </div>
 
-              <div className="flex items-center gap-4">
-                <Phone className="w-5 h-5 text-[#B87418] shrink-0" />
-                <p className="text-base font-serif font-bold text-[#4A332B]/90">
-                  {templeInfo.phone}
-                </p>
-              </div>
+                {/* Email */}
+                <div className="flex items-center">
+                  <Mail className="w-6 h-6 text-brassgold mr-4 flex-shrink-0" />
+                  <a href={`mailto:${TEMPLE_EMAIL}`} className="text-templebrown hover:text-templemaroon transition-colors duration-200">
+                    {TEMPLE_EMAIL}
+                  </a>
+                </div>
 
-              <div className="flex items-center gap-4">
-                <Mail className="w-5 h-5 text-[#B87418] shrink-0" />
-                <p className="text-base font-serif font-bold text-[#4A332B]/90">
-                  {templeInfo.email}
-                </p>
-              </div>
-
-              <div className="flex items-start gap-4 pt-4 border-t border-[#D8A43A]/30">
-                <Clock className="w-5 h-5 text-[#B87418] shrink-0 mt-1" />
-                <div className="text-sm font-serif text-[#4A332B]/85 space-y-1">
-                  <p>{templeInfo.timings.morning}</p>
-                  <p>{templeInfo.timings.evening}</p>
+                {/* Timings */}
+                <div className="flex items-start">
+                  <Clock className="w-6 h-6 text-brassgold mr-4 flex-shrink-0 mt-1" />
+                  <div>
+                    <h4 className="font-bold text-templebrown mb-1">ദർശന സമയം / Darshan Timings</h4>
+                    <div className="space-y-1 text-templebrown/80 font-malayalam">
+                      {Object.values(DARSHAN_TIMINGS).map((slot) => (
+                        <p key={slot.label_en}>
+                          {slot.label_ml} / {slot.label_en}: {slot.open} - {slot.close}
+                        </p>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <a
-              href="https://maps.google.com/?q=Kollam+Kerala"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex max-w-full items-center justify-center gap-2 bg-[#6B1F1F] text-[#FAF7F0] px-5 sm:px-6 py-3.5 rounded-full text-center text-xs font-serif tracking-[0.12em] sm:tracking-widest uppercase hover:bg-[#4A1414] transition-colors shadow-md border border-[#D8A43A]"
-            >
-              ഗൂഗിൾ മാപ്പിൽ വഴി കാണുക
-              <ExternalLink className="w-4 h-4 text-[#D8A43A]" />
-            </a>
+              {/* Action Buttons */}
+              <div className="mt-8 space-y-4">
+                <a
+                  href={`https://wa.me/${WHATSAPP_NUMBER.replace(/\D/g, '')}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center w-full py-3 px-4 bg-[#25D366] hover:bg-[#128C7E] text-white rounded-md transition-colors duration-200 font-medium shadow-md"
+                >
+                  <FaWhatsapp className="w-5 h-5 mr-2" />
+                  <span className="font-malayalam mr-2">വാട്സാപ്പിൽ സംസാരിക്കുക</span>
+                  <span className="text-sm opacity-90">/ Chat on WhatsApp</span>
+                </a>
+
+                <a
+                  href={GOOGLE_MAPS_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center w-full py-3 px-4 bg-templemaroon hover:bg-templemaroon/90 text-ivory rounded-md transition-colors duration-200 font-medium shadow-md border border-brassgold/50"
+                >
+                  <MapPin className="w-5 h-5 mr-2" />
+                  <span className="font-malayalam mr-2">വഴി കണ്ടെത്തുക</span>
+                  <span className="text-sm opacity-90">/ Get Directions</span>
+                  <ExternalLink className="w-4 h-4 ml-2 opacity-70" />
+                </a>
+              </div>
+            </div>
           </div>
 
-          <div className="lg:col-span-7 h-72 sm:h-[450px] rounded-2xl overflow-hidden editorial-frame shadow-xl">
+          {/* RIGHT: Google Maps (7 columns) */}
+          <div className="lg:col-span-7 h-[400px] lg:h-auto rounded-lg overflow-hidden border-2 border-brassgold shadow-lg relative bg-ivory">
             <iframe
-              title="Temple Map"
-              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d126239.38719586146!2d76.54471015!3d8.8932155!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b05fc30f5a7e375%3A0x7d24d9c7e3f8a00!2sKollam%2C%2BKerala!5e0!3m2!1sen!2sin!4v1650000000000!5m2!1sen!2sin"
+              src={GOOGLE_MAPS_EMBED_URL}
               width="100%"
               height="100%"
               style={{ border: 0 }}
               allowFullScreen=""
               loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              title={`${TEMPLE_NAME_ML} Map`}
+              className="absolute inset-0 w-full h-full"
             ></iframe>
           </div>
 
         </div>
-
       </div>
     </section>
   );
-}
+};
+
+export default Contact;

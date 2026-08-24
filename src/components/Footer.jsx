@@ -1,85 +1,144 @@
 import React from 'react';
-import { Flame } from 'lucide-react';
-import { templeInfo } from '../data/templeData';
+import { Flame, Heart, MapPin, Phone, Mail } from 'lucide-react';
+import { FaWhatsapp } from 'react-icons/fa';
+import { 
+  TEMPLE_NAME_ML, 
+  TEMPLE_NAME_EN, 
+  TEMPLE_TAGLINE_ML, 
+  TEMPLE_TAGLINE_EN, 
+  TEMPLE_ADDRESS_ML, 
+  TEMPLE_PHONE, 
+  TEMPLE_EMAIL, 
+  WHATSAPP_NUMBER, 
+  GOOGLE_MAPS_URL, 
+  NAV_LINKS, 
+  DARSHAN_TIMINGS 
+} from '../config/templeConfig';
 
 export default function Footer() {
-  const quickLinks = [
-    { name: "മുഖ്യപൂജ", href: "#home" },
-    { name: "ചരിത്രം", href: "#history" },
-    { name: "വാസ്തുശില്പം", href: "#architecture" },
-    { name: "പൂജകൾ", href: "#timings" },
-    { name: "വഴിപാടുകൾ", href: "#offerings" },
-    { name: "ശ്ലോകങ്ങൾ", href: "#slokas" },
-    { name: "കലണ്ടർ", href: "#calendar" },
-    { name: "ചിത്രശാല", href: "#gallery" },
-    { name: "സംഭാവന", href: "#donation" },
-    { name: "ബന്ധപ്പെടുക", href: "#contact" }
-  ];
+  const currentYear = new Date().getFullYear();
+  const filteredLinks = NAV_LINKS.filter(link => link.href !== '#architecture');
 
   return (
-    <footer className="bg-[#6B1F1F] text-[#FAF7F0] pt-16 sm:pt-24 pb-10 sm:pb-16 border-t-4 border-[#D8A43A] relative overflow-hidden">
-      
-      {/* Traditional Kerala border accent at top */}
-      <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-transparent via-[#D8A43A] to-transparent"></div>
-
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-12 relative z-10">
-        
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-10 sm:gap-16 pb-10 sm:pb-16 border-b border-[#D8A43A]/30">
+    <footer className="bg-[#6B1F1F] text-[#FAF7F0] border-t-4 border-[#D8A43A]">
+      <div className="max-w-7xl mx-auto px-4 py-12">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           
-          <div>
-            <div className="flex items-center gap-3 mb-6">
-              <div className="w-10 h-10 rounded-full bg-[#D8A43A] flex items-center justify-center text-[#6B1F1F] font-bold shadow-md">
-                ॐ
+          {/* COLUMN 1: Temple Identity */}
+          <div className="flex flex-col space-y-4">
+            <div className="flex items-center space-x-3">
+              <div className="w-12 h-12 rounded-full border-2 border-[#D8A43A] flex items-center justify-center text-[#D8A43A] text-2xl font-bold font-malayalam">
+                ഓം
               </div>
-              <span className="text-lg sm:text-xl font-bold font-serif text-[#D8A43A]">
-                {templeInfo.name}
-              </span>
+              <div>
+                <h2 className="text-[#D8A43A] text-xl font-bold font-malayalam">{TEMPLE_NAME_ML}</h2>
+                <p className="text-xs tracking-wider opacity-80">{TEMPLE_NAME_EN}</p>
+              </div>
             </div>
             
-            <div className="flex items-center gap-2 text-[#D8A43A] mb-4">
-              <Flame className="w-4 h-4 animate-pulse" />
-              <span className="text-xs font-serif tracking-[0.2em] uppercase font-bold">
-                {templeInfo.tagline}
-              </span>
+            <div className="flex items-center space-x-2 text-[#D8A43A]">
+              <Flame size={20} />
+              <span className="font-malayalam font-medium">{TEMPLE_TAGLINE_ML}</span>
             </div>
-
-            <p className="text-sm font-serif text-[#FAF7F0]/80 leading-relaxed">
-              ആത്മീയ ശാന്തിയും ഐശ്വര്യവും പ്രദാനം ചെയ്യുന്ന കൊല്ലം ജില്ലയിലെ പുരാതന ധർമ്മശാസ്താ ക്ഷേത്രം.
+            
+            <p className="text-sm opacity-90 font-malayalam leading-relaxed">
+              ശ്രീ നല്ലായണി ധർമ്മശാസ്താ ക്ഷേത്രം ഭക്തർക്ക് ശാന്തിയും സമാധാനവും നൽകുന്ന ഒരു പുണ്യ സങ്കേതമാണ്.
             </p>
           </div>
 
-          <div>
-            <h4 className="text-lg font-bold font-serif text-[#D8A43A] mb-6">പൂജാസമയങ്ങൾ</h4>
-            <div className="space-y-3 text-sm font-serif text-[#FAF7F0]/90">
-              <p>{templeInfo.timings.morning}</p>
-              <p>{templeInfo.timings.evening}</p>
+          {/* COLUMN 2: Quick Links + Timings */}
+          <div className="flex flex-col space-y-6">
+            <div>
+              <h3 className="text-[#D8A43A] text-lg font-bold font-malayalam mb-3">പൂജാസമയങ്ങൾ</h3>
+              <div className="space-y-1 text-sm opacity-90">
+                <p className="flex justify-between">
+                  <span className="font-malayalam">{DARSHAN_TIMINGS.morning.label_ml} / {DARSHAN_TIMINGS.morning.label_en}:</span>
+                  <span>{DARSHAN_TIMINGS.morning.open} - {DARSHAN_TIMINGS.morning.close}</span>
+                </p>
+                <p className="flex justify-between">
+                  <span className="font-malayalam">{DARSHAN_TIMINGS.evening.label_ml} / {DARSHAN_TIMINGS.evening.label_en}:</span>
+                  <span>{DARSHAN_TIMINGS.evening.open} - {DARSHAN_TIMINGS.evening.close}</span>
+                </p>
+              </div>
+            </div>
+
+            <div>
+              <h3 className="text-[#D8A43A] text-lg font-bold mb-3 font-malayalam">പെട്ടെന്നുള്ള ലിങ്കുകൾ</h3>
+              <div className="grid grid-cols-2 gap-2 text-sm">
+                {filteredLinks.map((link) => (
+                  <a key={link.href} href={link.href} className="hover:text-[#D8A43A] transition-colors font-malayalam">
+                    {link.ml}
+                  </a>
+                ))}
+              </div>
             </div>
           </div>
 
-          <div>
-            <h4 className="text-lg font-bold font-serif text-[#D8A43A] mb-6">വഴികൾ & ലിങ്കുകൾ</h4>
-            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-serif text-[#FAF7F0]/80">
-              {quickLinks.map((link) => (
-                <li key={link.name}>
-                  <a href={link.href} className="hover:text-[#D8A43A] transition-colors">
-                    {link.name}
-                  </a>
-                </li>
-              ))}
-            </ul>
+          {/* COLUMN 3: Contact & Actions */}
+          <div className="flex flex-col space-y-4">
+            <h3 className="text-[#D8A43A] text-lg font-bold font-malayalam mb-1">ബന്ധപ്പെടുക</h3>
+            
+            <div className="space-y-3 text-sm opacity-90">
+              <p className="flex items-start space-x-3">
+                <MapPin size={18} className="text-[#D8A43A] shrink-0 mt-1" />
+                <span className="font-malayalam">{TEMPLE_ADDRESS_ML}</span>
+              </p>
+              
+              <a href={`tel:${TEMPLE_PHONE.replace(/[^0-9+]/g, '')}`} className="flex items-center space-x-3 hover:text-[#D8A43A] transition-colors">
+                <Phone size={18} className="text-[#D8A43A] shrink-0" />
+                <span>{TEMPLE_PHONE}</span>
+              </a>
+              
+              <a href={`mailto:${TEMPLE_EMAIL}`} className="flex items-center space-x-3 hover:text-[#D8A43A] transition-colors">
+                <Mail size={18} className="text-[#D8A43A] shrink-0" />
+                <span>{TEMPLE_EMAIL}</span>
+              </a>
+            </div>
+
+            <div className="pt-2 flex flex-col space-y-3">
+              <a 
+                href={`https://wa.me/${WHATSAPP_NUMBER}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-center space-x-2 bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-md transition-colors w-full"
+              >
+                <FaWhatsapp size={20} />
+                <span className="font-bold">WhatsApp Chat</span>
+              </a>
+
+              <div className="grid grid-cols-2 gap-3">
+                <a 
+                  href={GOOGLE_MAPS_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center space-x-2 border border-[#D8A43A] hover:bg-[#D8A43A] hover:text-[#6B1F1F] text-[#D8A43A] py-2 px-2 rounded-md transition-colors text-sm"
+                >
+                  <MapPin size={16} />
+                  <span>Map</span>
+                </a>
+                
+                <a 
+                  href="#donation"
+                  className="flex items-center justify-center space-x-2 bg-[#D8A43A] hover:bg-[#B87418] text-[#6B1F1F] py-2 px-2 rounded-md transition-colors text-sm font-bold"
+                >
+                  <Heart size={16} />
+                  <span>Donate</span>
+                </a>
+              </div>
+            </div>
           </div>
 
         </div>
 
-        <div className="pt-8 sm:pt-12 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left text-xs font-serif text-[#FAF7F0]/60">
-          <div>
-            © 2026 {templeInfo.name}. സർവ്വ അവകാശവും സുരക്ഷിതം.
-          </div>
-          <div className="text-[#D8A43A] font-bold tracking-widest uppercase">
-            സ്വാമിയേ ശരണം അയ്യപ്പാ
-          </div>
+        {/* Bottom bar */}
+        <div className="mt-12 pt-6 border-t border-[#D8A43A]/30 flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0 text-sm opacity-80">
+          <p className="font-malayalam">
+            &copy; {currentYear} {TEMPLE_NAME_ML}
+          </p>
+          <p className="font-malayalam text-[#D8A43A] font-medium tracking-wide">
+            {TEMPLE_TAGLINE_ML} / {TEMPLE_TAGLINE_EN}
+          </p>
         </div>
-
       </div>
     </footer>
   );

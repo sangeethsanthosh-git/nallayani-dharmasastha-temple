@@ -1,98 +1,115 @@
 import React from 'react';
-import { Sun, Sunset, Calendar as CalendarIcon, Clock, Sparkles, AlertCircle } from 'lucide-react';
-import { todaysInfo } from '../data/templeData';
+import { Sun, Sunset, Calendar as CalendarIcon, Clock, Sparkles, Bell, Moon } from 'lucide-react';
+import { useTimeEnvironment } from '../context/TimeEnvironmentContext';
+import { DARSHAN_TIMINGS } from '../config/templeConfig';
+
+function isTempleOpenNow() {
+  const now = new Date();
+  const hour = now.getHours() + now.getMinutes() / 60;
+  const { morning, evening } = DARSHAN_TIMINGS;
+  return (hour >= morning.openHour && hour <= morning.closeHour) ||
+         (hour >= evening.openHour && hour <= evening.closeHour);
+}
 
 export default function TodaysInfo() {
+  const env = useTimeEnvironment();
+  const { sun, moon, formatAstroTime } = env;
+  const isOpen = isTempleOpenNow();
+
+  const formattedSunrise = sun.sunrise ? formatAstroTime(sun.sunrise) : '06:12 AM';
+  const formattedSunset = sun.sunset ? formatAstroTime(sun.sunset) : '06:45 PM';
+
   return (
-    <section className="py-12 bg-softcream/60 border-y border-gold/30">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="relative bg-[#FAF7F0] py-14 sm:py-16 border-y border-[#D8A43A]/30 paper-texture">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-16">
         
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center gap-2 bg-maroon text-gold px-4 py-1.5 rounded-full text-xs font-bold mb-3 shadow-sm">
-            <Sparkles className="w-3.5 h-3.5 text-saffron" />
-            ഇന്നത്തെ വിശേഷങ്ങൾ
+        <div className="text-center mb-10">
+          <div className="inline-flex items-center gap-2 bg-[#6B1F1F] text-[#F5C255] px-5 py-2 rounded-full text-xs font-serif font-bold uppercase tracking-widest mb-3 shadow-md border border-[#D8A43A]">
+            <Sparkles className="w-3.5 h-3.5 text-[#F5C255]" />
+            ഇന്നത്തെ വിശേഷങ്ങൾ // DAILY PANCHANGAM
           </div>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-maroon">
-            ഇന്നത്തെ വിവര കാർഡ് (Today's Information)
+          <h2 className="text-3xl sm:text-4xl font-bold font-serif text-[#6B1F1F]">
+            ഇന്നത്തെ സവിശേഷ വിവരങ്ങൾ
           </h2>
+          <div className="w-20 h-px bg-[#D8A43A] mx-auto mt-4" />
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           
-          {/* Malayalam Date & Nakshatram */}
-          <div className="bg-ivory p-6 rounded-2xl border-2 border-gold/40 shadow-temple flex flex-col justify-between">
+          {/* Astronomical & Lunar Phase */}
+          <div className="editorial-frame bg-[#FFFDF7] p-6 rounded-2xl shadow-temple flex flex-col justify-between">
             <div>
-              <div className="flex items-center gap-2 text-maroon font-bold text-sm mb-2">
-                <CalendarIcon className="w-4 h-4 text-saffron" />
-                <span>തീയതി & നക്ഷത്രം</span>
+              <div className="flex items-center gap-2 text-[#6B1F1F] font-serif font-bold text-sm mb-3">
+                <Moon className="w-4 h-4 text-[#B87418]" />
+                <span>ചന്ദ്രദശ & തിഥി</span>
               </div>
-              <div className="text-lg font-extrabold text-darkbrown mb-1">
-                {todaysInfo.malayalamDate}
+              <div className="text-lg font-bold font-serif text-[#4A332B] mb-1">
+                {moon.phaseName}
               </div>
-              <div className="text-sm font-semibold text-maroon">
-                നക്ഷത്രം: {todaysInfo.nakshatram}
+              <div className="text-sm font-serif font-semibold text-[#B87418]">
+                പ്രകാശം: {Math.round(moon.fraction * 100)}%
               </div>
             </div>
-            <div className="mt-4 pt-3 border-t border-gold/20 text-xs text-darkbrown/70 font-medium">
-              തിഥി: {todaysInfo.tithi}
+            <div className="mt-4 pt-3 border-t border-[#D8A43A]/25 text-xs font-serif text-[#4A332B]/75">
+              ചന്ദ്രോദയം: {formatAstroTime(moon.moonrise)}
             </div>
           </div>
 
-          {/* Sunrise & Sunset */}
-          <div className="bg-ivory p-6 rounded-2xl border-2 border-gold/40 shadow-temple flex flex-col justify-between">
+          {/* Sunrise & Sunset (Calculated Live) */}
+          <div className="editorial-frame bg-[#FFFDF7] p-6 rounded-2xl shadow-temple flex flex-col justify-between">
             <div>
-              <div className="flex items-center gap-2 text-maroon font-bold text-sm mb-2">
-                <Sun className="w-4 h-4 text-saffron" />
+              <div className="flex items-center gap-2 text-[#6B1F1F] font-serif font-bold text-sm mb-3">
+                <Sun className="w-4 h-4 text-[#B87418]" />
                 <span>സൂര്യോദയം & അസ്തമയം</span>
               </div>
               <div className="flex items-center justify-between my-2">
-                <div className="flex items-center gap-1.5 text-sm font-bold text-darkbrown">
+                <div className="flex items-center gap-1.5 text-sm font-serif font-bold text-[#4A332B]">
                   <Sun className="w-4 h-4 text-amber-500" />
-                  <span>{todaysInfo.sunrise}</span>
+                  <span>{formattedSunrise}</span>
                 </div>
-                <div className="flex items-center gap-1.5 text-sm font-bold text-darkbrown">
+                <div className="flex items-center gap-1.5 text-sm font-serif font-bold text-[#4A332B]">
                   <Sunset className="w-4 h-4 text-orange-600" />
-                  <span>{todaysInfo.sunset}</span>
+                  <span>{formattedSunset}</span>
                 </div>
               </div>
             </div>
-            <div className="mt-4 pt-3 border-t border-gold/20 text-xs text-darkbrown/70 font-medium">
-              രാഹുകാലം: {todaysInfo.rahuKalam}
+            <div className="mt-4 pt-3 border-t border-[#D8A43A]/25 text-xs font-serif text-[#4A332B]/75">
+              സന്ധ്യാ വന്ദനം: {formattedSunset}
             </div>
           </div>
 
-          {/* Temple Status */}
-          <div className="bg-ivory p-6 rounded-2xl border-2 border-gold/40 shadow-temple flex flex-col justify-between">
+          {/* Temple Live Open Status */}
+          <div className="editorial-frame bg-[#FFFDF7] p-6 rounded-2xl shadow-temple flex flex-col justify-between">
             <div>
-              <div className="flex items-center gap-2 text-maroon font-bold text-sm mb-2">
-                <Clock className="w-4 h-4 text-saffron" />
-                <span>ക്ഷേത്ര സമയം</span>
+              <div className="flex items-center gap-2 text-[#6B1F1F] font-serif font-bold text-sm mb-3">
+                <Clock className="w-4 h-4 text-[#B87418]" />
+                <span>ക്ഷേത്ര നടാവസ്ഥ</span>
               </div>
-              <div className="text-base font-extrabold text-emerald-700 mb-1">
-                ✓ {todaysInfo.openTime}
+              <div className={`text-base font-bold font-serif mb-1 ${isOpen ? 'text-emerald-700' : 'text-red-700'}`}>
+                {isOpen ? '✓ നട തുറന്നിരിക്കുന്നു' : '✕ നട അടച്ചിരിക്കുന്നു'}
               </div>
-              <div className="text-xs text-darkbrown/80 font-medium mt-1">
+              <div className="text-xs font-serif text-[#4A332B]/80 mt-1">
                 പ്രഭാതം & സായാഹ്നം ദർശനം ലഭ്യമാണ്.
               </div>
             </div>
-            <div className="mt-4 pt-3 border-t border-gold/20 text-xs text-darkbrown/70 font-medium">
-              ഗുളികൻ: {todaysInfo.gulikaKalam}
+            <div className="mt-4 pt-3 border-t border-[#D8A43A]/25 text-xs font-serif text-[#4A332B]/75">
+              സായാഹ്ന പൂജ: {DARSHAN_TIMINGS.evening.open}
             </div>
           </div>
 
-          {/* Special Pooja Notice */}
-          <div className="bg-ivory p-6 rounded-2xl border-2 border-gold/40 shadow-temple flex flex-col justify-between">
+          {/* Daily Special Pooja */}
+          <div className="editorial-frame bg-[#FFFDF7] p-6 rounded-2xl shadow-temple flex flex-col justify-between">
             <div>
-              <div className="flex items-center gap-2 text-maroon font-bold text-sm mb-2">
-                <AlertCircle className="w-4 h-4 text-saffron" />
-                <span>പ്രത്യേക ചടങ്ങ്</span>
+              <div className="flex items-center gap-2 text-[#6B1F1F] font-serif font-bold text-sm mb-3">
+                <Bell className="w-4 h-4 text-[#B87418]" />
+                <span>പ്രത്യേക പൂജാവിശേഷം</span>
               </div>
-              <div className="text-sm font-bold text-darkbrown leading-relaxed">
-                {todaysInfo.specialEvent}
+              <div className="text-sm font-serif font-bold text-[#4A332B] leading-relaxed">
+                വിശേഷാൽ ശാസ്താ പൂജയും ദീപാരാധനയും
               </div>
             </div>
-            <div className="mt-4 pt-3 border-t border-gold/20 text-xs text-maroon font-semibold">
-              എല്ലാ ഭക്തരെയും സ്വാഗതം ചെയ്യുന്നു.
+            <div className="mt-4 pt-3 border-t border-[#D8A43A]/25 text-xs font-serif text-[#6B1F1F] font-semibold">
+              സ്വാമിയേ ശരണം അയ്യപ്പാ
             </div>
           </div>
 

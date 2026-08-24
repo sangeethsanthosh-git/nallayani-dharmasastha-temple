@@ -1,409 +1,170 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
-import * as SunCalc from 'suncalc';
-import { templeInfo } from '../data/templeData';
+import { useTimeEnvironment } from '../context/TimeEnvironmentContext';
+import { TEMPLE_NAME_ML, TEMPLE_TAGLINE_ML, DARSHAN_TIMINGS, TEMPLE_ADDRESS_EN, TEMPLE_PHONE, TEMPLE_TAGLINE_EN } from '../config/templeConfig';
 import ayyappaImage from '../assets/ayyapan-transparent.png';
+import westernGhatsDay from '../assets/western-ghats-day.jpg';
+import westernGhatsNight from '../assets/western-ghats-night.jpg';
+import MusicPlayer from './hero/MusicPlayer';
+import EnvironmentCard from './hero/EnvironmentCard';
 
-const bgAudio = '/bgaudio.mpeg';
-const templeCoordinates = { latitude: 9.3, longitude: 76.7 };
-const horizonAltitude = -0.833;
-
-function clamp(value, min, max) {
-  return Math.min(max, Math.max(min, value));
+/* ── Tiny utilities ─────────────────────────────────────── */
+function clamp(v, min, max) {
+  return Math.min(max, Math.max(min, v));
 }
 
-function toDegrees(value) {
-  return Math.abs(value) <= Math.PI * 2 ? (value * 180) / Math.PI : value;
+function toDeg(v) {
+  return Math.abs(v) <= Math.PI * 2 ? (v * 180) / Math.PI : v;
 }
 
-function azimuthFromNorth(azimuth) {
-  const degrees = toDegrees(azimuth);
-  return ((degrees % 360) + 360) % 360;
+/* ── Precise Lunar Phase Shape Generator ────────────────── */
+function getMoonPhasePath(phase) {
+  const p = ((phase % 1) + 1) % 1;
+  const r = 44;
+  const cx = 50;
+  const cy = 50;
+
+  if (p < 0.02 || p > 0.98) {
+    return null; // New Moon: completely dark
+  }
+  if (Math.abs(p - 0.5) < 0.02) {
+    // Full Moon: full round disk
+    return `M ${cx} ${cy - r} A ${r} ${r} 0 1 1 ${cx} ${cy + r} A ${r} ${r} 0 1 1 ${cx} ${cy - r} Z`;
+  }
+
+  if (p < 0.25) {
+    // Waxing Crescent: illuminated right crescent
+    const rx = Math.max(0.1, r * (1 - 4 * p));
+    return `M ${cx} ${cy - r} A ${r} ${r} 0 0 1 ${cx} ${cy + r} A ${rx} ${r} 0 0 0 ${cx} ${cy - r} Z`;
+  } else if (p < 0.5) {
+    // Waxing Gibbous: illuminated right side + bulging left
+    const rx = Math.max(0.1, r * (4 * (p - 0.25)));
+    return `M ${cx} ${cy - r} A ${r} ${r} 0 0 1 ${cx} ${cy + r} A ${rx} ${r} 0 0 1 ${cx} ${cy - r} Z`;
+  } else if (p < 0.75) {
+    // Waning Gibbous: illuminated left side + bulging right
+    const rx = Math.max(0.1, r * (1 - 4 * (p - 0.5)));
+    return `M ${cx} ${cy - r} A ${r} ${r} 0 0 0 ${cx} ${cy + r} A ${rx} ${r} 0 0 0 ${cx} ${cy - r} Z`;
+  } else {
+    // Waning Crescent: illuminated left crescent
+    const rx = Math.max(0.1, r * (4 * (p - 0.75)));
+    return `M ${cx} ${cy - r} A ${r} ${r} 0 0 0 ${cx} ${cy + r} A ${rx} ${r} 0 0 1 ${cx} ${cy - r} Z`;
+  }
 }
 
-function formatAstroTime(date) {
-  if (!date || Number.isNaN(date.getTime())) return '--';
-  return new Intl.DateTimeFormat('en-IN', {
-    hour: '2-digit',
-    minute: '2-digit',
-    timeZone: 'Asia/Kolkata',
-  }).format(date);
-}
-
-function positionFromAltitudeAzimuth(altitude, azimuth, horizon = horizonAltitude) {
-  const altitudeDeg = toDegrees(altitude);
-  const azimuthDeg = azimuthFromNorth(azimuth);
-  const eastToWestProgress = clamp((azimuthDeg - 66) / 228, 0, 1);
-  const altitudeProgress = clamp((altitudeDeg - horizon) / 86, 0, 1);
-
-  return {
-    left: 4 + eastToWestProgress * 92,
-    top: 74 - Math.sin(altitudeProgress * Math.PI * 0.5) * 59,
-    altitudeDeg,
-    azimuthDeg,
-  };
-}
-
-function getPhaseName(phase) {
-  if (phase < 0.03 || phase > 0.97) return 'New Moon';
-  if (phase < 0.22) return 'Waxing Crescent';
-  if (phase < 0.28) return 'First Quarter';
-  if (phase < 0.47) return 'Waxing Gibbous';
-  if (phase < 0.53) return 'Full Moon';
-  if (phase < 0.72) return 'Waning Gibbous';
-  if (phase < 0.78) return 'Last Quarter';
-  return 'Waning Crescent';
-}
-
-function useAstronomicalTime() {
-  const [now, setNow] = useState(() => new Date());
-  const [minuteStart, setMinuteStart] = useState(() => {
-    const date = new Date();
-    date.setSeconds(0, 0);
-    return date;
-  });
-
-  useEffect(() => {
-    let frameId;
-
-    const tick = () => {
-      const current = new Date();
-      setNow(current);
-      setMinuteStart((previous) => {
-        if (
-          previous.getFullYear() === current.getFullYear() &&
-          previous.getMonth() === current.getMonth() &&
-          previous.getDate() === current.getDate() &&
-          previous.getHours() === current.getHours() &&
-          previous.getMinutes() === current.getMinutes()
-        ) {
-          return previous;
-        }
-
-        const nextMinute = new Date(current);
-        nextMinute.setSeconds(0, 0);
-        return nextMinute;
-      });
-      frameId = window.requestAnimationFrame(tick);
-    };
-
-    frameId = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(frameId);
-  }, []);
-
-  return {
-    now,
-    minuteStart,
-    minuteProgress: clamp((now.getTime() - minuteStart.getTime()) / 60000, 0, 1),
-  };
-}
-
-function interpolateNumber(from, to, progress) {
-  return from + (to - from) * progress;
-}
-
-function interpolatePosition(from, to, progress) {
-  return {
-    left: interpolateNumber(from.left, to.left, progress),
-    top: interpolateNumber(from.top, to.top, progress),
-    altitudeDeg: interpolateNumber(from.altitudeDeg, to.altitudeDeg, progress),
-    azimuthDeg: interpolateNumber(from.azimuthDeg, to.azimuthDeg, progress),
-    altitude: interpolateNumber(from.altitude, to.altitude, progress),
-    azimuth: interpolateNumber(from.azimuth, to.azimuth, progress),
-  };
-}
-
-function calculateSunSnapshot(date) {
-  const position = SunCalc.getPosition(date, templeCoordinates.latitude, templeCoordinates.longitude);
-  const mapped = positionFromAltitudeAzimuth(position.altitude, position.azimuth);
-
-  return {
-    ...mapped,
-    altitude: position.altitude,
-    azimuth: position.azimuth,
-  };
-}
-
-function calculateMoonSnapshot(date) {
-  const position = SunCalc.getMoonPosition(date, templeCoordinates.latitude, templeCoordinates.longitude);
-  const mapped = positionFromAltitudeAzimuth(position.altitude, position.azimuth, 0);
-
-  return {
-    ...mapped,
-    altitude: position.altitude,
-    azimuth: position.azimuth,
-    distance: position.distance,
-    parallacticAngle: position.parallacticAngle,
-  };
-}
-
-function useSunPosition(astroTime) {
-  const minuteData = useMemo(() => {
-    const nextMinute = new Date(astroTime.minuteStart.getTime() + 60000);
-    const times = SunCalc.getTimes(astroTime.minuteStart, templeCoordinates.latitude, templeCoordinates.longitude);
-
-    return {
-      current: calculateSunSnapshot(astroTime.minuteStart),
-      next: calculateSunSnapshot(nextMinute),
-      sunrise: times.sunrise,
-      solarNoon: times.solarNoon,
-      sunset: times.sunset,
-    };
-  }, [astroTime.minuteStart]);
-
-  const interpolated = interpolatePosition(minuteData.current, minuteData.next, astroTime.minuteProgress);
-  const aboveHorizon =
-    astroTime.now >= minuteData.sunrise &&
-    astroTime.now <= minuteData.sunset &&
-    interpolated.altitudeDeg > horizonAltitude;
-  const daylightStrength = clamp((interpolated.altitudeDeg + 6) / 42, 0, 1);
-  const goldenStrength = aboveHorizon ? clamp(1 - Math.abs(interpolated.altitudeDeg - 8) / 18, 0, 1) : 0;
-
-  return {
-    ...interpolated,
-    aboveHorizon,
-    daylightStrength,
-    goldenStrength,
-    sunrise: minuteData.sunrise,
-    solarNoon: minuteData.solarNoon,
-    sunset: minuteData.sunset,
-  };
-}
-
-function useMoonPhase(astroTime) {
-  return useMemo(() => {
-    const illumination = SunCalc.getMoonIllumination(astroTime.minuteStart);
-
-    return {
-      fraction: illumination.fraction,
-      phase: illumination.phase,
-      angle: illumination.angle,
-      phaseName: getPhaseName(illumination.phase),
-    };
-  }, [astroTime.minuteStart]);
-}
-
-function useMoonPosition(astroTime, moonPhase, sun) {
-  const minuteData = useMemo(() => {
-    const nextMinute = new Date(astroTime.minuteStart.getTime() + 60000);
-    const times = SunCalc.getMoonTimes(astroTime.minuteStart, templeCoordinates.latitude, templeCoordinates.longitude);
-
-    return {
-      current: calculateMoonSnapshot(astroTime.minuteStart),
-      next: calculateMoonSnapshot(nextMinute),
-      moonrise: times.rise,
-      moonset: times.set,
-      alwaysUp: times.alwaysUp,
-      alwaysDown: times.alwaysDown,
-    };
-  }, [astroTime.minuteStart]);
-
-  const interpolated = interpolatePosition(minuteData.current, minuteData.next, astroTime.minuteProgress);
-  const aboveHorizon = interpolated.altitudeDeg > 0;
-  const afterMoonrise = !minuteData.moonrise || astroTime.now >= minuteData.moonrise || minuteData.alwaysUp;
-  const beforeMoonset = !minuteData.moonset || astroTime.now <= minuteData.moonset || minuteData.alwaysUp;
-  const visible = !sun.aboveHorizon && aboveHorizon && afterMoonrise && beforeMoonset && !minuteData.alwaysDown;
-
-  return {
-    ...interpolated,
-    distance: interpolateNumber(minuteData.current.distance, minuteData.next.distance, astroTime.minuteProgress),
-    parallacticAngle: interpolateNumber(minuteData.current.parallacticAngle, minuteData.next.parallacticAngle, astroTime.minuteProgress),
-    aboveHorizon,
-    visible,
-    ...moonPhase,
-    moonrise: minuteData.moonrise,
-    moonset: minuteData.moonset,
-    alwaysUp: minuteData.alwaysUp,
-    alwaysDown: minuteData.alwaysDown,
-  };
-}
-
-function useSkyGradient(sun) {
-  return useMemo(() => {
-    const altitude = sun.altitudeDeg;
-    const night = clamp((-altitude - 4) / 16, 0, 1);
-    const twilight = clamp(1 - Math.abs(altitude + 3) / 10, 0, 1);
-    const golden = sun.goldenStrength;
-    const day = sun.daylightStrength;
-
-    if (night > 0.72) {
-      return {
-        isDay: false,
-        starsOpacity: clamp((-altitude - 4) / 14, 0, 0.88),
-        cloudColor: 'rgba(190, 205, 232, 0.58)',
-        skyStyle: {
-          background:
-            'radial-gradient(circle at 20% 28%, rgba(126, 178, 255, 0.18), transparent 18%), linear-gradient(180deg, #071226 0%, #0d2a4f 46%, #06101d 100%)',
-        },
-        lightingStyle: {
-          '--hero-light': 0.58,
-          '--hero-warmth': 0,
-          '--hero-night': 1,
-        },
-      };
-    }
-
-    if (twilight > 0.35) {
-      return {
-        isDay: altitude > 0,
-        starsOpacity: clamp((-altitude + 2) / 13, 0, 0.78),
-        cloudColor: `rgba(255, ${210 - twilight * 34}, ${168 - twilight * 55}, ${0.7 + twilight * 0.2})`,
-        skyStyle: {
-          background: `radial-gradient(circle at ${sun.left}% ${sun.top}%, rgba(255, 188, 86, ${0.18 + twilight * 0.32}), transparent 22%), linear-gradient(180deg, #89bddc 0%, #d9a579 45%, #5b335e 78%, #13213b 100%)`,
-        },
-        lightingStyle: {
-          '--hero-light': 0.72,
-          '--hero-warmth': 0.78,
-          '--hero-night': 0.35,
-        },
-      };
-    }
-
-    return {
-      isDay: true,
-      starsOpacity: 0,
-      cloudColor:
-        golden > 0.25
-          ? `rgba(255, ${238 - golden * 36}, ${205 - golden * 72}, 0.96)`
-          : 'rgba(255, 255, 255, 0.96)',
-      skyStyle: {
-        background: `radial-gradient(circle at ${sun.left}% ${sun.top}%, rgba(255, 236, 178, ${0.2 + golden * 0.42}), transparent 16%), linear-gradient(180deg, #8fc8ee 0%, #f2d697 ${48 + golden * 10}%, #c47a44 100%)`,
-      },
-      lightingStyle: {
-        '--hero-light': 0.82 + day * 0.3,
-        '--hero-warmth': golden,
-        '--hero-night': 0,
-      },
-    };
-  }, [sun]);
-}
-
-function useStars() {
-  return useMemo(
-    () =>
-      Array.from({ length: 58 }).map((_, index) => {
-        const seed = (index + 1) * 9301 + 49297;
-        const left = (seed * 37) % 100;
-        const top = (seed * 53) % 64;
-        const size = 1 + ((seed * 17) % 20) / 10;
-        const delay = -((seed * 13) % 40) / 10;
-        const duration = 2.2 + ((seed * 29) % 28) / 10;
-
-        return {
-          id: index,
-          left: `${left}%`,
-          top: `${top}%`,
-          size: `${size}px`,
-          delay: `${delay}s`,
-          duration: `${duration}s`,
-        };
-      }),
-    []
-  );
-}
-
+/* ── Parallax hook ──────────────────────────────────────── */
 function useParallax() {
   const reduceMotion = useReducedMotion();
   const [point, setPoint] = useState({ x: 0, y: 0 });
   const frame = useRef(null);
 
   useEffect(() => {
-    if (reduceMotion) return undefined;
-
-    const handleMove = (event) => {
+    if (reduceMotion) return;
+    const handleMove = (e) => {
       if (frame.current) return;
-      frame.current = window.requestAnimationFrame(() => {
+      frame.current = requestAnimationFrame(() => {
         setPoint({
-          x: (event.clientX / window.innerWidth - 0.5) * 2,
-          y: (event.clientY / window.innerHeight - 0.5) * 2,
+          x: (e.clientX / window.innerWidth - 0.5) * 2,
+          y: (e.clientY / window.innerHeight - 0.5) * 2,
         });
         frame.current = null;
       });
     };
-
     window.addEventListener('pointermove', handleMove);
     return () => {
       window.removeEventListener('pointermove', handleMove);
-      if (frame.current) window.cancelAnimationFrame(frame.current);
+      if (frame.current) cancelAnimationFrame(frame.current);
     };
   }, [reduceMotion]);
 
   return reduceMotion ? { x: 0, y: 0 } : point;
 }
 
+/* ── Audio hook ─────────────────────────────────────────── */
 function useAudio(isDay) {
   const audioRef = useRef(null);
-  const [muted, setMuted] = useState(false);
-  const [volume] = useState(() => Number(sessionStorage.getItem('templeHeroVolume') || 0.35));
-  const [, setPlaying] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [userInteracted, setUserInteracted] = useState(false);
+
+  const togglePlay = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (audio.paused) {
+      audio.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
+    } else {
+      audio.pause();
+      setPlaying(false);
+    }
+    sessionStorage.setItem('templeAudioPaused', audio.paused ? '1' : '0');
+  }, []);
 
   useEffect(() => {
     if (!audioRef.current) return;
-    audioRef.current.volume = volume;
-    audioRef.current.muted = muted;
+    audioRef.current.volume = 0.35;
     audioRef.current.playbackRate = isDay ? 1 : 0.92;
-    sessionStorage.setItem('templeHeroVolume', String(volume));
-  }, [isDay, muted, volume]);
+  }, [isDay]);
 
   useEffect(() => {
     const audio = audioRef.current;
-    if (!audio) return undefined;
+    if (!audio) return;
 
     let started = false;
-
-    const removeStartListeners = () => {
-      window.removeEventListener('pointerdown', startAudio);
-      window.removeEventListener('touchstart', startAudio);
-      window.removeEventListener('keydown', startAudio);
-      window.removeEventListener('scroll', startAudio);
-    };
+    const wasPaused = sessionStorage.getItem('templeAudioPaused') === '1';
 
     const startAudio = async () => {
       if (started) return;
+      setUserInteracted(true);
+      if (wasPaused) { started = true; return; }
       try {
-        audio.muted = false;
-        audio.volume = volume;
+        audio.volume = 0.35;
         await audio.play();
         started = true;
-        setMuted(false);
         setPlaying(true);
-        removeStartListeners();
       } catch {
         setPlaying(false);
       }
     };
 
-    audio.load();
-    audio.addEventListener('canplay', startAudio, { once: true });
-    audio.addEventListener('canplaythrough', startAudio, { once: true });
-    window.addEventListener('pointerdown', startAudio, { passive: true });
-    window.addEventListener('touchstart', startAudio, { passive: true });
-    window.addEventListener('keydown', startAudio);
-    window.addEventListener('scroll', startAudio, { passive: true });
+    const events = ['pointerdown', 'touchstart', 'keydown', 'scroll'];
+    events.forEach(e => window.addEventListener(e, startAudio, { passive: true, once: true }));
     startAudio();
 
-    return () => {
-      audio.removeEventListener('canplay', startAudio);
-      audio.removeEventListener('canplaythrough', startAudio);
-      removeStartListeners();
-    };
-  }, [volume]);
+    return () => events.forEach(e => window.removeEventListener(e, startAudio));
+  }, []);
 
-  return { audioRef };
+  return { audioRef, playing, togglePlay, userInteracted };
 }
 
-function layerStyle(parallax, depth) {
-  return {
-    transform: `translate3d(${parallax.x * depth}px, ${parallax.y * depth}px, 0)`,
-  };
+/* ── Star field ─────────────────────────────────────────── */
+function useStars() {
+  return useMemo(
+    () =>
+      Array.from({ length: 64 }).map((_, i) => {
+        const s = (i + 1) * 9301 + 49297;
+        return {
+          id: i,
+          left: `${(s * 37) % 100}%`,
+          top: `${(s * 53) % 65}%`,
+          size: `${1 + ((s * 17) % 20) / 10}px`,
+          delay: `${-((s * 13) % 40) / 10}s`,
+          duration: `${2.2 + ((s * 29) % 28) / 10}s`,
+        };
+      }),
+    []
+  );
 }
 
+/* ── Layer style helper ─────────────────────────────────── */
+function ls(p, d) {
+  return { transform: `translate3d(${p.x * d}px, ${p.y * d}px, 0)` };
+}
+
+/* ── Clouds ─────────────────────────────────────────────── */
 function CloudLayer({ parallax, cloudColor }) {
   return (
-    <div className="hero-cloud-layer" style={{ ...layerStyle(parallax, 10), '--hero-cloud-color': cloudColor }}>
-      {Array.from({ length: 6 }).map((_, index) => (
-        <span key={index} className={`hero-cloud hero-cloud-${index + 1}`}>
+    <div className="hero-cloud-layer" style={{ ...ls(parallax, 8), '--hero-cloud-color': cloudColor }}>
+      {Array.from({ length: 6 }).map((_, i) => (
+        <span key={i} className={`hero-cloud hero-cloud-${i + 1}`}>
           <svg viewBox="0 0 220 100" aria-hidden="true">
             <g>
               <ellipse cx="62" cy="64" rx="44" ry="25" />
@@ -419,9 +180,9 @@ function CloudLayer({ parallax, cloudColor }) {
   );
 }
 
+/* ── Sun (Real-time dynamic celestial body) ─────────────── */
 function Sun({ sun, parallax }) {
   if (!sun.aboveHorizon) return null;
-
   const glow = clamp((sun.altitudeDeg + 2) / 38, 0.25, 1);
   const warm = sun.goldenStrength;
 
@@ -434,14 +195,20 @@ function Sun({ sun, parallax }) {
         opacity: clamp((sun.altitudeDeg + 1) / 7, 0, 1),
         '--sun-glow': glow,
         '--sun-warm': warm,
-        ...layerStyle(parallax, 16),
+        ...ls(parallax, 14),
       }}
-    />
+      title={`Sun (Altitude: ${sun.altitudeDeg.toFixed(1)}°, Azimuth: ${sun.azimuthDeg.toFixed(1)}°)`}
+    >
+      <div className="hero-sun-rays" />
+      <div className="hero-sun-core" />
+    </div>
   );
 }
 
+/* ── Moon (Real-time dynamic lunar body with exact date phase) ─ */
 function Moon({ moon, parallax }) {
   if (!moon.visible) return null;
+  const phasePath = getMoonPhasePath(moon.phase);
 
   return (
     <div
@@ -450,152 +217,245 @@ function Moon({ moon, parallax }) {
         left: `${moon.left}%`,
         top: `${moon.top}%`,
         opacity: clamp((moon.altitudeDeg + 1) / 8, 0, 1),
-        ...layerStyle(parallax, 14),
+        ...ls(parallax, 12),
       }}
+      title={`Moon (Phase: ${moon.phaseName}, Illumination: ${(moon.fraction * 100).toFixed(0)}%, Altitude: ${moon.altitudeDeg.toFixed(1)}°)`}
     >
-      <span className="hero-moon-glow" style={{ opacity: 0.22 + moon.fraction * 0.65 }} />
-      <div className="hero-moon" style={{ transform: `rotate(${toDegrees(moon.angle)}deg)` }}>
-        <span className="hero-moon-crater crater-1" />
-        <span className="hero-moon-crater crater-2" />
-        <span className="hero-moon-crater crater-3" />
-        <span className="hero-moon-crater crater-4" />
-        <span
-          className="hero-moon-shadow"
-          style={{
-            transform: `translateX(${(moon.phase - 0.5) * 82}px)`,
-            opacity: clamp(1 - moon.fraction + 0.12, 0.08, 0.92),
-          }}
-        />
-      </div>
-    </div>
-  );
-}
-
-function Stars({ opacity }) {
-  const stars = useStars();
-
-  return (
-    <div className="hero-stars" style={{ opacity }} aria-hidden="true">
-      {stars.map((star) => (
-        <span
-          key={star.id}
-          style={{
-            left: star.left,
-            top: star.top,
-            width: star.size,
-            height: star.size,
-            animationDelay: star.delay,
-            animationDuration: star.duration,
-          }}
-        />
-      ))}
-    </div>
-  );
-}
-
-function Birds({ isDay }) {
-  if (!isDay) return null;
-  return (
-    <div className="hero-birds" aria-hidden="true">
-      {Array.from({ length: 6 }).map((_, index) => (
-        <span key={index}>⌁</span>
-      ))}
-    </div>
-  );
-}
-
-function Petals({ isDay }) {
-  if (!isDay) return null;
-  return (
-    <div className="hero-petals" aria-hidden="true">
-      {Array.from({ length: 14 }).map((_, index) => (
-        <span key={index} style={{ '--i': index }} />
-      ))}
-    </div>
-  );
-}
-
-function Particles({ isDay }) {
-  return (
-    <div className={isDay ? 'hero-particles' : 'hero-fireflies'} aria-hidden="true">
-      {Array.from({ length: isDay ? 28 : 34 }).map((_, index) => (
-        <span key={index} style={{ '--i': index }} />
-      ))}
-    </div>
-  );
-}
-
-function Fog({ isDay }) {
-  return <div className={isDay ? 'hero-haze' : 'hero-fog'} aria-hidden="true" />;
-}
-
-function TempleSilhouette({ isDay, parallax }) {
-  return (
-    <div className="hero-temple" style={layerStyle(parallax, -8)} aria-hidden="true">
-      <svg viewBox="0 0 900 260" role="img" aria-label="Kerala temple silhouette">
-        <path className="mountains" d="M0 205 C120 110 195 180 275 115 C365 42 430 142 510 88 C620 18 695 125 770 92 C825 68 870 110 900 92 L900 260 L0 260 Z" />
-        <path className="temple-fill" d="M110 218 L110 174 L150 174 L150 142 L246 78 L344 142 L344 174 L384 174 L384 218 Z" />
-        <path className="temple-roof" d="M88 174 L246 58 L406 174 Z" />
-        <path className="temple-roof" d="M136 142 L246 88 L356 142 Z" />
-        <path className="lamp" d="M500 218 L510 218 L510 90 L520 90 L520 218 L530 218 L530 228 L500 228 Z" />
-        <circle className={isDay ? 'lamp-glow day' : 'lamp-glow'} cx="515" cy="88" r="14" />
+      <span className="hero-moon-glow" style={{ opacity: 0.28 + moon.fraction * 0.72 }} />
+      <svg viewBox="0 0 100 100" className="hero-moon-svg w-full h-full drop-shadow-[0_0_24px_rgba(215,235,255,0.85)]">
+        {/* Dark body of the moon with earthshine */}
+        <circle cx="50" cy="50" r="44" fill="#0e172a" stroke="rgba(190,215,255,0.25)" strokeWidth="1" />
+        {/* Maria and craters */}
+        <circle cx="36" cy="38" r="6" fill="#080f1e" opacity="0.5" />
+        <circle cx="62" cy="58" r="8" fill="#080f1e" opacity="0.5" />
+        <circle cx="44" cy="65" r="4.5" fill="#080f1e" opacity="0.45" />
+        {/* Exact illuminated phase shape */}
+        {phasePath && (
+          <path
+            d={phasePath}
+            fill="url(#moonSilverGrad)"
+            filter="drop-shadow(0 0 6px rgba(255,255,255,0.9))"
+          />
+        )}
+        <defs>
+          <linearGradient id="moonSilverGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#FFFFFF" />
+            <stop offset="45%" stopColor="#F5F9FF" />
+            <stop offset="100%" stopColor="#D5E4FC" />
+          </linearGradient>
+        </defs>
       </svg>
     </div>
   );
 }
 
-function DivineHalo() {
+/* ── Stars ──────────────────────────────────────────────── */
+function Stars({ opacity }) {
+  const stars = useStars();
   return (
-    <div className="hero-halo" aria-hidden="true">
-      <span />
-      <span />
-      <span />
+    <div className="hero-stars" style={{ opacity }} aria-hidden="true">
+      {stars.map(s => (
+        <span
+          key={s.id}
+          style={{ left: s.left, top: s.top, width: s.size, height: s.size, animationDelay: s.delay, animationDuration: s.duration }}
+        />
+      ))}
     </div>
   );
 }
 
+/* ── Birds ──────────────────────────────────────────────── */
+function Birds({ isDay }) {
+  if (!isDay) return null;
+  return (
+    <div className="hero-birds" aria-hidden="true">
+      {Array.from({ length: 6 }).map((_, i) => (
+        <span key={i}>⌁</span>
+      ))}
+    </div>
+  );
+}
+
+/* ── Petals ─────────────────────────────────────────────── */
+function Petals({ isDay }) {
+  if (!isDay) return null;
+  return (
+    <div className="hero-petals" aria-hidden="true">
+      {Array.from({ length: 14 }).map((_, i) => (
+        <span key={i} style={{ '--i': i }} />
+      ))}
+    </div>
+  );
+}
+
+/* ── Particles / Fireflies ──────────────────────────────── */
+function Particles({ isDay }) {
+  return (
+    <div className={isDay ? 'hero-particles' : 'hero-fireflies'} aria-hidden="true">
+      {Array.from({ length: isDay ? 28 : 36 }).map((_, i) => (
+        <span key={i} style={{ '--i': i }} />
+      ))}
+    </div>
+  );
+}
+
+/* ── Fog / Haze ─────────────────────────────────────────── */
+function Fog({ isDay }) {
+  return <div className={isDay ? 'hero-haze' : 'hero-fog'} aria-hidden="true" />;
+}
+
+/* ── Western Ghats Landscape Layer ──────────────────────── */
+function WesternGhatsLandscape({ sky, sun, parallax }) {
+  const isNight = !sky.isDay;
+  const goldenWarmth = sun.goldenStrength || 0;
+  const daylight = sun.daylightStrength || 0.7;
+
+  return (
+    <div
+      className="hero-landscape-wrap absolute inset-0 z-[6] pointer-events-none overflow-hidden"
+      style={ls(parallax, -6)}
+      aria-hidden="true"
+    >
+      {/* Daytime Western Ghats with lush green hills and temple */}
+      <div
+        className="hero-landscape-day absolute inset-0 bg-cover bg-bottom transition-opacity duration-1000 ease-in-out"
+        style={{
+          backgroundImage: `url(${westernGhatsDay})`,
+          opacity: sky.isDay ? 1 : 0,
+          filter: `brightness(${0.78 + daylight * 0.28}) saturate(${1.0 + goldenWarmth * 0.25})`,
+          maskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.85) 30%, rgba(0,0,0,1) 60%)',
+          WebkitMaskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.85) 30%, rgba(0,0,0,1) 60%)',
+        }}
+      />
+
+      {/* Nighttime Western Ghats with glowing temple lamps and deep nocturnal mist */}
+      <div
+        className="hero-landscape-night absolute inset-0 bg-cover bg-bottom transition-opacity duration-1000 ease-in-out"
+        style={{
+          backgroundImage: `url(${westernGhatsNight})`,
+          opacity: isNight ? 0.95 : 0,
+          filter: 'brightness(0.9) contrast(1.05)',
+          maskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.85) 30%, rgba(0,0,0,1) 60%)',
+          WebkitMaskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.85) 30%, rgba(0,0,0,1) 60%)',
+        }}
+      />
+
+      {/* Golden evening / morning sunlight flood over mountains */}
+      {goldenWarmth > 0.1 && (
+        <div
+          className="absolute inset-0 pointer-events-none transition-opacity duration-1000"
+          style={{
+            background: 'radial-gradient(ellipse at 70% 60%, rgba(245, 171, 53, 0.28) 0%, rgba(214, 105, 34, 0.15) 45%, transparent 75%)',
+            mixBlendMode: 'color-dodge',
+            opacity: goldenWarmth,
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+/* ── Devotional Light & Sacred Prabhamandalam at Lord Ayyappa's Head ── */
+function DivineDevotionalHalo() {
+  return (
+    <div className="hero-divine-light-container" aria-hidden="true">
+      {/* 1. Broad Radiant Golden Aura */}
+      <div className="hero-golden-aura" />
+
+      {/* 2. Rotating Sacred Vedic Wheel (Prabhamandalam) */}
+      <div className="hero-prabhamandalam-outer">
+        <svg viewBox="0 0 200 200" className="w-full h-full animate-halo-spin">
+          {Array.from({ length: 24 }).map((_, i) => (
+            <line
+              key={i}
+              x1="100"
+              y1="22"
+              x2="100"
+              y2="6"
+              stroke="#F5C255"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              transform={`rotate(${i * 15} 100 100)`}
+              opacity="0.88"
+            />
+          ))}
+          <circle cx="100" cy="100" r="76" fill="none" stroke="#D8A43A" strokeWidth="2" strokeDasharray="5,4" />
+          <circle cx="100" cy="100" r="86" fill="none" stroke="#F5C255" strokeWidth="1.2" opacity="0.75" />
+        </svg>
+      </div>
+
+      {/* 3. Sacred Inner Lotus Mandala (Reverse Rotation) */}
+      <div className="hero-prabhamandalam-inner">
+        <svg viewBox="0 0 160 160" className="w-full h-full animate-halo-reverse">
+          {Array.from({ length: 12 }).map((_, i) => (
+            <path
+              key={i}
+              d="M 80 80 Q 80 42 70 32 Q 80 20 90 32 Q 80 42 80 80 Z"
+              fill="rgba(245, 194, 85, 0.4)"
+              stroke="#FFEAA7"
+              strokeWidth="1"
+              transform={`rotate(${i * 30} 80 80)`}
+            />
+          ))}
+          <circle cx="80" cy="80" r="46" fill="none" stroke="#FFEAA7" strokeWidth="2" />
+        </svg>
+      </div>
+
+      {/* 4. Concentrated Crown Jyothi (Devotional flame & starburst at head/crown) */}
+      <div className="hero-crown-jyothi">
+        <span className="hero-jyothi-core" />
+        <span className="hero-jyothi-flare flare-horizontal" />
+        <span className="hero-jyothi-flare flare-vertical" />
+        <span className="hero-jyothi-flare flare-diag1" />
+        <span className="hero-jyothi-flare flare-diag2" />
+        <span className="hero-jyothi-halo-ring" />
+      </div>
+
+      {/* 5. Ascending Divine Sparkles (Jyothi Paramanu) */}
+      <div className="hero-crown-sparkles">
+        {Array.from({ length: 8 }).map((_, i) => (
+          <span key={i} className={`hero-sparkle hero-sparkle-${i + 1}`} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ── Ayyappa Image with Divine Head Light ────────────────── */
 function AyyappaImage({ parallax }) {
   return (
     <motion.div
       className="hero-ayyappa"
-      style={layerStyle(parallax, -14)}
+      style={ls(parallax, -14)}
       initial={{ opacity: 0, x: 40 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 1.2, delay: 0.35 }}
       aria-label="Respectful Lord Ayyappa illustration"
     >
-      <DivineHalo />
+      <DivineDevotionalHalo />
       <img src={ayyappaImage} alt="Lord Ayyappa seated in blessing posture" loading="eager" decoding="async" />
     </motion.div>
   );
 }
 
-function HeroBackground({ sun, moon, sky, parallax }) {
-  return (
-    <div className="absolute inset-0 overflow-hidden">
-      <div className="hero-sky" style={sky.skyStyle} aria-hidden="true" />
-      <Stars opacity={sky.starsOpacity} />
-      <Sun sun={sun} parallax={parallax} />
-      <Moon moon={moon} parallax={parallax} />
-      <CloudLayer parallax={parallax} cloudColor={sky.cloudColor} />
-      <Birds isDay={sky.isDay} />
-      <Petals isDay={sky.isDay} />
-      <Particles isDay={sky.isDay} />
-      <Fog isDay={sky.isDay} />
-      <TempleSilhouette isDay={sky.isDay} parallax={parallax} />
-      <div className="hero-vignette" />
-    </div>
-  );
-}
+/* ── Moon Phase Card (with matching SVG moon shape) ──────── */
+function MoonPhaseCard({ moon, formatAstroTime }) {
+  const phasePath = getMoonPhasePath(moon.phase);
 
-function MoonPhase({ moon }) {
   return (
     <div className="hero-moon-card">
-      <div className="text-3xl">{Math.round(moon.fraction * 100)}%</div>
+      <div className="w-11 h-11 flex-shrink-0 flex items-center justify-center">
+        <svg viewBox="0 0 100 100" className="w-10 h-10 drop-shadow-[0_0_8px_rgba(216,164,58,0.7)]">
+          <circle cx="50" cy="50" r="44" fill="#1b2438" stroke="rgba(216,164,58,0.5)" strokeWidth="1.5" />
+          {phasePath && <path d={phasePath} fill="#FFF9E6" />}
+        </svg>
+      </div>
       <div>
-        <p className="text-[10px] uppercase tracking-[0.22em] text-[#D8A43A]">Moon Phase</p>
-        <p className="font-serif text-sm text-[#FAF7F0]">{moon.phaseName}</p>
-        <p className="font-serif text-[11px] text-[#FAF7F0]/70">
+        <p className="text-[10px] uppercase tracking-[0.22em] text-[#D8A43A] font-bold">
+          Moon Phase ({(moon.fraction * 100).toFixed(0)}%)
+        </p>
+        <p className="font-serif text-sm text-[#FAF7F0] font-semibold">{moon.phaseName}</p>
+        <p className="font-serif text-[11px] text-[#FAF7F0]/75">
           Rise {formatAstroTime(moon.moonrise)} · Set {formatAstroTime(moon.moonset)}
         </p>
       </div>
@@ -603,18 +463,87 @@ function MoonPhase({ moon }) {
   );
 }
 
-function AudioController({ audioRef }) {
+/* ── Hero Background (all layers) ───────────────────────── */
+function HeroBackground({ sun, moon, sky, parallax }) {
   return (
-    <div className="hidden">
-      <audio ref={audioRef} src={bgAudio} loop preload="auto" autoPlay playsInline />
+    <div className="absolute inset-0 overflow-hidden">
+      {/* 1. Dynamic Celestial Sky Gradient */}
+      <div className="hero-sky" style={sky.skyStyle} aria-hidden="true" />
+      
+      {/* 2. Twinkling Stars */}
+      <Stars opacity={sky.starsOpacity} />
+      
+      {/* 3. Celestial Sun moving according to local time */}
+      <Sun sun={sun} parallax={parallax} />
+      
+      {/* 4. Celestial Moon with exact phase for today's date */}
+      <Moon moon={moon} parallax={parallax} />
+      
+      {/* 5. Volumetric Cloud Layer */}
+      <CloudLayer parallax={parallax} cloudColor={sky.cloudColor} />
+      
+      {/* 6. Real Western Ghats Mountain & Temple Landscape */}
+      <WesternGhatsLandscape sky={sky} sun={sun} parallax={parallax} />
+      
+      {/* 7. Living ambient flora & fauna */}
+      <Birds isDay={sky.isDay} />
+      <Petals isDay={sky.isDay} />
+      <Particles isDay={sky.isDay} />
+      <Fog isDay={sky.isDay} />
+      
+      {/* 8. Cinematic Vignette */}
+      <div className="hero-vignette z-[8]" />
     </div>
   );
 }
 
-function HeroContent({ isDay }) {
+/* ── Info Strip (bottom bar) ────────────────────────────── */
+function HeroInfoStrip() {
   return (
-    <div className="hero-content-shell relative z-20 mx-auto flex min-h-screen max-w-7xl flex-col justify-center px-6 pb-20 pt-32 lg:grid lg:grid-cols-[1fr_0.9fr] lg:items-center lg:px-12">
+    <div className="hero-info-strip">
+      <div className="hero-info-strip-inner">
+        <div className="hero-info-strip-item">
+          <span className="hero-info-strip-icon">🙏</span>
+          <div>
+            <p className="hero-info-strip-label">ദർശന സമയം / DARSHANAM TIME</p>
+            <p className="hero-info-strip-value">
+              {DARSHAN_TIMINGS.morning.open} - {DARSHAN_TIMINGS.morning.close} &nbsp;|&nbsp; {DARSHAN_TIMINGS.evening.open} - {DARSHAN_TIMINGS.evening.close}
+            </p>
+          </div>
+        </div>
+
+        <div className="hero-info-strip-item">
+          <span className="hero-info-strip-icon">📍</span>
+          <div>
+            <p className="hero-info-strip-label">ക്ഷേത്രത്തിന്റെ സ്ഥാനം / LOCATION</p>
+            <p className="hero-info-strip-value">{TEMPLE_ADDRESS_EN}</p>
+          </div>
+        </div>
+
+        <div className="hero-info-strip-item">
+          <span className="hero-info-strip-icon">📞</span>
+          <div>
+            <p className="hero-info-strip-label">ഫോൺ / PHONE</p>
+            <p className="hero-info-strip-value">{TEMPLE_PHONE}</p>
+          </div>
+        </div>
+
+        <div className="hero-info-strip-item hero-info-strip-tagline">
+          <p className="text-[#D8A43A] font-bold text-xs tracking-[0.2em] uppercase">
+            {TEMPLE_TAGLINE_EN}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── Hero Content (heading, subtitle, CTA) ──────────────── */
+function HeroContent({ isDay, onBookDarshan }) {
+  return (
+    <div className="hero-content-shell relative z-20 mx-auto flex min-h-screen max-w-7xl flex-col justify-center px-6 pb-28 pt-32 lg:grid lg:grid-cols-[1fr_0.9fr] lg:items-center lg:px-12">
       <div className="hero-copy max-w-3xl text-center lg:text-left">
+        {/* Devotional tagline */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
@@ -622,56 +551,106 @@ function HeroContent({ isDay }) {
           className="mb-5 flex items-center justify-center gap-4 text-[#D8A43A] lg:justify-start"
         >
           <span className="h-px w-16 bg-[#D8A43A]/60" />
-          <span className="font-serif text-sm tracking-[0.25em]">സ്വാമിയേ ശരണം അയ്യപ്പാ</span>
+          <span className="font-serif text-sm tracking-[0.25em]">{TEMPLE_TAGLINE_ML}</span>
           <span className="h-px w-16 bg-[#D8A43A]/60" />
         </motion.div>
 
+        {/* Main title */}
         <motion.h1
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, delay: 0.18 }}
-          className={`hero-title font-serif text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl ${isDay ? 'text-[#4A241C]' : 'text-[#F5DFC1]'}`}
+          className={`hero-title font-serif font-bold leading-[1.05] tracking-tight ${isDay ? 'text-[#FAF7F0]' : 'text-[#F5DFC1]'} drop-shadow-[0_4px_12px_rgba(0,0,0,0.65)]`}
         >
-          {templeInfo.name}
+          നല്ലായണി ശ്രീ<br />
+          ധർമ്മശാസ്താ<br />
+          ക്ഷേത്രം
         </motion.h1>
 
+        {/* Subtitle */}
         <motion.p
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, delay: 0.36 }}
-          className={`hero-subtitle mt-6 font-serif text-lg leading-relaxed sm:text-2xl ${isDay ? 'text-[#4A241C]' : 'text-[#FFF7E8]'}`}
+          className="hero-subtitle mt-6 font-serif text-lg leading-relaxed sm:text-2xl text-[#FFF7E8] drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]"
         >
-          ആത്മീയതയുടെ അനുഭവം, അയ്യപ്പന്റെ അനുഗ്രഹം.
+          ആത്മീയതയുടെ അനുഭവം,<br className="hidden sm:block" />
+          അയ്യപ്പന്റെ അനുഗ്രഹം.
         </motion.p>
+
+        {/* CTA Buttons */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1, delay: 0.54 }}
+          className="mt-8 flex flex-col items-center gap-4 sm:flex-row lg:justify-start"
+        >
+          <button
+            type="button"
+            onClick={onBookDarshan}
+            className="hero-cta-primary shadow-2xl"
+          >
+            <span className="font-bold">ദർശനം ബുക്ക് ചെയ്യുക</span>
+            <span className="text-[10px] uppercase tracking-[0.18em] opacity-90">BOOK DARSHAN</span>
+          </button>
+
+          <a
+            href="#about"
+            className="hero-cta-secondary shadow-xl"
+          >
+            <span className="font-bold">കൂടുതൽ അറിയുക</span>
+            <span className="text-[10px] uppercase tracking-[0.18em] opacity-90">EXPLORE MORE</span>
+          </a>
+        </motion.div>
       </div>
     </div>
   );
 }
 
-export default function Hero() {
-  const astroTime = useAstronomicalTime();
-  const sun = useSunPosition(astroTime);
-  const moonPhase = useMoonPhase(astroTime);
-  const moon = useMoonPosition(astroTime, moonPhase, sun);
-  const sky = useSkyGradient(sun);
+/* ────────────────────────────────────────────────────────
+   HERO — Main Export
+   ──────────────────────────────────────────────────────── */
+export default function Hero({ onBookDarshan }) {
+  const env = useTimeEnvironment();
+  const { sun, moon, sky, formatAstroTime, isDay } = env;
   const parallax = useParallax();
-  const audio = useAudio(sky.isDay);
+  const audio = useAudio(isDay);
 
   return (
     <section id="home" className={`hero-cinematic ${sky.isDay ? 'is-day' : 'is-night'}`} style={sky.lightingStyle}>
       <HeroBackground sun={sun} moon={moon} sky={sky} parallax={parallax} />
       <AyyappaImage parallax={parallax} />
-      <HeroContent isDay={sky.isDay} />
-      <MoonPhase moon={moon} />
-      <AudioController audioRef={audio.audioRef} />
+      <HeroContent isDay={sky.isDay} onBookDarshan={onBookDarshan} />
 
+      {/* Moon Phase Card with exact phase shape */}
+      <MoonPhaseCard moon={moon} formatAstroTime={formatAstroTime} />
+
+      {/* Environment Card */}
+      <EnvironmentCard isDay={sky.isDay} />
+
+      {/* Music Player */}
+      <MusicPlayer
+        isDay={sky.isDay}
+        audioRef={audio.audioRef}
+        playing={audio.playing}
+        onTogglePlay={audio.togglePlay}
+      />
+
+      {/* Hidden audio element */}
+      <audio ref={audio.audioRef} src="/bgaudio.mpeg" loop preload="auto" playsInline />
+
+      {/* Info Strip */}
+      <HeroInfoStrip />
+
+      {/* Scroll cue */}
       <motion.button
         type="button"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 1.5, duration: 1, repeat: Infinity, repeatType: 'reverse' }}
-        className="hero-scroll-cue absolute bottom-8 left-1/2 z-30 flex -translate-x-1/2 flex-col items-center gap-2 text-[#FAF7F0]/80"
+        className="hero-scroll-cue absolute bottom-32 left-1/2 z-30 flex -translate-x-1/2 flex-col items-center gap-2 text-[#FAF7F0]/80 sm:bottom-36"
         onClick={() => document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' })}
+        aria-label="Scroll to explore the temple"
       >
         <span className="font-serif text-[10px] uppercase tracking-[0.25em]">ദർശനം തുടരുക</span>
         <ChevronDown className="h-4 w-4 text-[#D8A43A]" />

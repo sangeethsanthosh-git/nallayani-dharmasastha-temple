@@ -13,9 +13,9 @@ import {
   X,
 } from 'lucide-react';
 import { offerings } from '../data/templeData';
-import { templeInfo } from '../data/templeData';
+import { WHATSAPP_NUMBER, TEMPLE_NAME_ML } from '../config/templeConfig';
 
-const whatsappNumber = '919447012345';
+const whatsappNumber = WHATSAPP_NUMBER;
 
 const offeringDetails = {
   0: {
@@ -156,7 +156,7 @@ export default function Offerings() {
           <p className="mt-2 font-serif text-xl text-[#B87418]">Temple Offerings</p>
           <div className="my-6 h-px w-24 bg-[#D8A43A]" />
           <p className="font-serif text-base leading-relaxed text-[#4A332B]/78">
-            Devotees may explore the available offerings of {templeInfo.name} and contact the temple committee through WhatsApp for booking, availability, suggested donation amount, procedure, or any clarification.
+            Devotees may explore the available offerings of {TEMPLE_NAME_ML} and contact the temple committee through WhatsApp for booking, availability, suggested donation amount, procedure, or any clarification.
           </p>
         </div>
 

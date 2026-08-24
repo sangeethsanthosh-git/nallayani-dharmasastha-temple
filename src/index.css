@@ -1009,3 +1009,515 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* ── Hero CTA Buttons ─────────────────────────────────── */
+.hero-cta-primary,
+.hero-cta-secondary {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 0.75rem;
+  padding: 0.85rem 1.75rem;
+  font-family: 'Noto Sans Malayalam', serif;
+  font-size: 0.95rem;
+  text-decoration: none;
+  text-align: center;
+  cursor: pointer;
+  outline: none;
+  transition: transform 220ms ease, box-shadow 220ms ease, background 220ms ease;
+  min-width: 200px;
+}
+
+.hero-cta-primary {
+  border: 1px solid rgba(216, 164, 58, 0.78);
+  background: rgba(107, 31, 31, 0.92);
+  color: #FAF7F0;
+  box-shadow: 0 12px 28px rgba(107, 31, 31, 0.3);
+}
+
+.hero-cta-primary:hover,
+.hero-cta-primary:focus-visible {
+  background: #4A1414;
+  transform: translateY(-2px);
+  box-shadow: 0 16px 32px rgba(107, 31, 31, 0.4);
+}
+
+.hero-cta-secondary {
+  border: 1px solid rgba(216, 164, 58, 0.55);
+  background: rgba(250, 247, 240, 0.15);
+  color: #FAF7F0;
+  backdrop-filter: blur(6px);
+}
+
+.hero-cta-secondary:hover,
+.hero-cta-secondary:focus-visible {
+  background: rgba(250, 247, 240, 0.25);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.2);
+}
+
+.hero-cta-primary:focus-visible,
+.hero-cta-secondary:focus-visible {
+  outline: 2px solid rgba(216, 164, 58, 0.9);
+  outline-offset: 4px;
+}
+
+/* ── Hero Music Player ────────────────────────────────── */
+.hero-music-player {
+  position: absolute;
+  z-index: 30;
+  left: 1.5rem;
+  bottom: 7rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border: 1px solid rgba(216, 164, 58, 0.42);
+  border-radius: 0.75rem;
+  background: rgba(38, 24, 16, 0.55);
+  backdrop-filter: blur(12px);
+  padding: 0.6rem 1rem;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.18);
+}
+
+.hero-music-player button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: #D8A43A;
+  cursor: pointer;
+  transition: color 200ms ease, transform 200ms ease;
+  outline: none;
+}
+
+.hero-music-player button:hover {
+  color: #F5C255;
+  transform: scale(1.1);
+}
+
+.hero-music-player button:focus-visible {
+  outline: 2px solid rgba(216, 164, 58, 0.9);
+  outline-offset: 2px;
+}
+
+/* ── Hero Environment Card ────────────────────────────── */
+.hero-environment-card {
+  position: absolute;
+  z-index: 30;
+  right: 2rem;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 1px solid rgba(216, 164, 58, 0.42);
+  border-radius: 1rem;
+  background: rgba(38, 24, 16, 0.42);
+  backdrop-filter: blur(8px);
+  padding: 1rem 1.25rem;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.18);
+  max-width: 200px;
+}
+
+/* ── Hero Info Strip ──────────────────────────────────── */
+.hero-info-strip {
+  position: absolute;
+  z-index: 30;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(18, 9, 3, 0.82);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid rgba(216, 164, 58, 0.3);
+}
+
+.hero-info-strip-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0.75rem clamp(16px, 4vw, 48px);
+}
+
+.hero-info-strip-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.hero-info-strip-icon {
+  font-size: 1rem;
+}
+
+.hero-info-strip-label {
+  font-family: 'Noto Sans Malayalam', serif;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #D8A43A;
+}
+
+.hero-info-strip-value {
+  font-family: 'Noto Sans Malayalam', serif;
+  font-size: 0.72rem;
+  color: #FAF7F0;
+  opacity: 0.85;
+}
+
+.hero-info-strip-tagline {
+  margin-left: auto;
+}
+
+/* ── Temple SVG trees ─────────────────────────────────── */
+.hero-temple .trees {
+  fill: none;
+  stroke: rgba(30, 55, 30, 0.45);
+  stroke-width: 2;
+}
+
+.is-night .hero-temple .trees {
+  stroke: rgba(6, 17, 12, 0.65);
+}
+
+/* ── Nav bilingual link ───────────────────────────────── */
+.heritage-nav-link-bilingual {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.05rem;
+  line-height: 1.1;
+}
+
+.heritage-nav-link-en {
+  font-size: 0.55rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.65;
+}
+
+/* ── Scroll spy active ────────────────────────────────── */
+.heritage-nav-link.active {
+  color: #B87418;
+}
+
+.heritage-nav-link.active::after {
+  transform: scaleX(1);
+}
+
+/* ── Print styles ─────────────────────────────────────── */
+@media print {
+  .heritage-navbar,
+  footer,
+  .hero-cinematic,
+  .hero-music-player,
+  .hero-environment-card,
+  .hero-info-strip,
+  .hero-scroll-cue,
+  .hero-moon-card,
+  button[type="button"],
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #fff !important;
+    color: #000 !important;
+    font-size: 12pt;
+  }
+
+  section {
+    page-break-inside: avoid;
+    padding: 1rem !important;
+  }
+
+  .editorial-frame {
+    border: 1px solid #ccc;
+    box-shadow: none;
+  }
+}
+
+/* ── Info strip responsive ────────────────────────────── */
+@media (max-width: 1024px) {
+  .hero-music-player {
+    left: 1rem;
+    bottom: 6.5rem;
+    padding: 0.5rem 0.75rem;
+    gap: 0.5rem;
+  }
+
+  .hero-environment-card {
+    display: none;
+  }
+
+  .hero-info-strip-inner {
+    justify-content: center;
+    text-align: center;
+    gap: 0.5rem 1.5rem;
+  }
+
+  .hero-info-strip-tagline {
+    margin-left: 0;
+    width: 100%;
+    text-align: center;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero-music-player {
+    left: 0.75rem;
+    bottom: 5.5rem;
+    padding: 0.4rem 0.6rem;
+    gap: 0.4rem;
+    font-size: 0.75rem;
+  }
+
+  .hero-cta-primary,
+  .hero-cta-secondary {
+    min-width: 160px;
+    padding: 0.7rem 1.25rem;
+    font-size: 0.85rem;
+  }
+
+  .hero-info-strip-inner {
+    padding: 0.5rem 0.75rem;
+    gap: 0.35rem 0.75rem;
+  }
+
+  .hero-info-strip-label {
+    font-size: 0.5rem;
+  }
+
+  .hero-info-strip-value {
+    font-size: 0.6rem;
+  }
+
+  .hero-info-strip-item:nth-child(n+3) {
+    display: none;
+  }
+
+  .hero-scroll-cue {
+    bottom: 5rem !important;
+  }
+}
+
+@media (max-width: 380px) {
+  .hero-cta-primary,
+  .hero-cta-secondary {
+    min-width: 140px;
+    padding: 0.6rem 1rem;
+    font-size: 0.8rem;
+  }
+}
+
+/* ═════════════════════════════════════════════════════════════
+   LIVING ATMOSPHERE & DEVOTIONAL NATURAL BACKGROUND EFFECTS
+   ═════════════════════════════════════════════════════════════ */
+
+/* 1. Living Mountain Mist / Flowing Fog */
+.living-fog-drift-1 {
+  animation: living-fog-anim-1 28s ease-in-out infinite alternate;
+}
+
+.living-fog-drift-2 {
+  animation: living-fog-anim-2 36s ease-in-out infinite alternate;
+}
+
+@keyframes living-fog-anim-1 {
+  0% {
+    transform: translate3d(-6%, 0, 0) scaleY(1);
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(8%, -2%, 0) scaleY(1.15);
+    opacity: 0.4;
+  }
+}
+
+@keyframes living-fog-anim-2 {
+  0% {
+    transform: translate3d(8%, 0, 0) scaleX(1);
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate3d(-6%, -3%, 0) scaleX(1.1);
+    opacity: 0.3;
+  }
+}
+
+/* 2. Flying Birds Across Sky */
+.living-bird-flock-1 {
+  animation: bird-flight-1 22s cubic-bezier(0.25, 1, 0.5, 1) infinite;
+}
+
+.living-bird-flock-2 {
+  animation: bird-flight-2 26s cubic-bezier(0.25, 1, 0.5, 1) infinite;
+  animation-delay: 9s;
+}
+
+@keyframes bird-flight-1 {
+  0% {
+    transform: translate3d(-10vw, 0, 0) scale(0.65);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.75;
+  }
+  90% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate3d(115vw, -6vh, 0) scale(0.95);
+    opacity: 0;
+  }
+}
+
+@keyframes bird-flight-2 {
+  0% {
+    transform: translate3d(-10vw, 0, 0) scale(0.5);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.65;
+  }
+  90% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(115vw, -4vh, 0) scale(0.75);
+    opacity: 0;
+  }
+}
+
+.animate-bird-wing {
+  animation: bird-flap 0.7s ease-in-out infinite alternate;
+  transform-origin: center;
+}
+
+.animate-bird-wing-delayed-1 {
+  animation: bird-flap 0.7s ease-in-out infinite alternate;
+  animation-delay: 0.15s;
+  transform-origin: center;
+}
+
+.animate-bird-wing-delayed-2 {
+  animation: bird-flap 0.7s ease-in-out infinite alternate;
+  animation-delay: 0.3s;
+  transform-origin: center;
+}
+
+.animate-bird-wing-delayed-3 {
+  animation: bird-flap 0.7s ease-in-out infinite alternate;
+  animation-delay: 0.45s;
+  transform-origin: center;
+}
+
+@keyframes bird-flap {
+  0% {
+    transform: scaleY(1);
+  }
+  100% {
+    transform: scaleY(-0.6);
+  }
+}
+
+/* 3. Sacred Floating Flower Petals */
+.living-petal-sway {
+  animation: petal-fall-drift linear infinite;
+}
+
+@keyframes petal-fall-drift {
+  0% {
+    transform: translate3d(0, -5vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.75;
+  }
+  90% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(12vw, 105vh, 0) rotate(540deg);
+    opacity: 0;
+  }
+}
+
+/* 4. Radiant Blinking Stars */
+.living-star-radiant {
+  animation: star-shimmer 3s ease-in-out infinite alternate;
+}
+
+@keyframes star-shimmer {
+  0% {
+    transform: scale(0.65) rotate(0deg);
+    opacity: 0.4;
+  }
+  50% {
+    transform: scale(1.35) rotate(45deg);
+    opacity: 1;
+    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 1));
+  }
+  100% {
+    transform: scale(0.7) rotate(90deg);
+    opacity: 0.5;
+  }
+}
+
+/* 5. Devotional Sacred Fire Embers */
+.living-ember-rise {
+  animation: ember-float-up ease-out infinite;
+}
+
+@keyframes ember-float-up {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.6);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.95;
+  }
+  80% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate3d(20px, -75vh, 0) scale(1.2);
+    opacity: 0;
+  }
+}
+
+/* 6. Sacred Fireflies Wander */
+.living-firefly-wander {
+  animation: firefly-float 8s ease-in-out infinite alternate;
+}
+
+@keyframes firefly-float {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.7);
+    opacity: 0.2;
+  }
+  30% {
+    transform: translate3d(24px, -18px, 0) scale(1.2);
+    opacity: 0.95;
+  }
+  70% {
+    transform: translate3d(-18px, -36px, 0) scale(0.85);
+    opacity: 0.4;
+  }
+  100% {
+    transform: translate3d(15px, -50px, 0) scale(1.1);
+    opacity: 0.85;
+  }
+}
+

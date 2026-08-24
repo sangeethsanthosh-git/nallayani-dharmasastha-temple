@@ -1,81 +1,114 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 import { aboutData } from '../data/templeData';
+import { TEMPLE_NAME_ML } from '../config/templeConfig';
+import ayyappaDeity from '../assets/ayyappa-deity.jpg';
 
 export default function About() {
   return (
-    <section id="about" className="py-20 sm:py-24 lg:py-32 bg-[#FAF7F0] text-[#4A332B] relative paper-texture">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-16">
-        
-        {/* Editorial Magazine Spread Header */}
-        <div className="mb-12 sm:mb-16 lg:mb-20">
-          <span className="section-index">[1] ആമുഖം // ദർശനം</span>
-          <h2 className="text-4xl sm:text-4xl font-bold font-serif text-[#6B1F1F] tracking-tight leading-[1.1] mt-2 mb-6">
-            നല്ലായണി ശ്രീ ധർമ്മശാസ്താ ക്ഷേത്ര മഹാത്മ്യം
+    <section id="about" className="relative bg-[#FAF7F0] py-20 sm:py-24 lg:py-32 text-[#4A332B] paper-texture">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-16">
+        {/* Header */}
+        <div className="mb-12 sm:mb-16 lg:mb-20 max-w-3xl">
+          <span className="section-index">[1] ആമുഖം // Temple Introduction</span>
+          <h2 className="mt-2 text-4xl font-bold leading-[1.1] tracking-tight text-[#6B1F1F] sm:text-6xl">
+            {TEMPLE_NAME_ML}
           </h2>
-          <div className="w-24 h-px bg-[#D8A43A]"></div>
+          <p className="mt-2 font-serif text-xl text-[#B87418]">About the Temple</p>
+          <div className="my-6 h-px w-24 bg-[#D8A43A]" />
         </div>
 
-        {/* Asymmetrical Editorial Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start mb-16 sm:mb-20 lg:mb-28">
-          
-          <div className="lg:col-span-7 space-y-8">
-            <p className="text-lg sm:text-2xl leading-[1.95] sm:leading-[2.1] font-serif text-[#4A332B] font-light">
-              {aboutData.intro}
-            </p>
-            <p className="text-base sm:text-lg leading-[2.2] font-serif text-[#4A332B]/85">
-              {aboutData.importance}
-            </p>
+        {/* Main content */}
+        <div className="grid gap-12 lg:grid-cols-[1.2fr_0.8fr] items-start">
+          {/* Text */}
+          <div className="space-y-8">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+            >
+              <span className="section-index">[1.1] ആമുഖം</span>
+              <p className="font-serif text-base leading-[1.85] text-[#4A332B]/85 sm:text-lg">
+                {aboutData.intro}
+              </p>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, delay: 0.1 }}
+            >
+              <span className="section-index">[1.2] പ്രാധാന്യം</span>
+              <p className="font-serif text-base leading-[1.85] text-[#4A332B]/85">
+                {aboutData.importance}
+              </p>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, delay: 0.2 }}
+            >
+              <span className="section-index">[1.3] പ്രധാന പ്രതിഷ്ഠ</span>
+              <p className="font-serif text-base leading-[1.85] text-[#4A332B]/85">
+                {aboutData.mainDeity}
+              </p>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, delay: 0.3 }}
+            >
+              <p className="font-serif text-base leading-[1.85] text-[#4A332B]/85">
+                {aboutData.spiritualSignificance}
+              </p>
+            </motion.div>
           </div>
 
-          <div className="lg:col-span-5 relative">
-            <div className="editorial-frame p-3 bg-[#FAF7F0] rounded-lg shadow-xl transform rotate-1">
+          {/* Image + Verse */}
+          <div className="space-y-8">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.97 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.7 }}
+              className="editorial-frame overflow-hidden rounded-2xl shadow-xl"
+            >
               <img
-                src="https://images.unsplash.com/photo-1590073844006-33379778ae09?auto=format&fit=crop&w=1000&q=85"
-                alt="Temple Lamps Glow"
-                className="w-full h-72 sm:h-[420px] object-cover rounded filter contrast-[1.05]"
+                src={ayyappaDeity}
+                alt="Lord Ayyappa - Dharmasastha deity illustration"
+                loading="lazy"
+                className="w-full object-cover aspect-[3/4]"
               />
-              <div className="pt-4 pb-2 px-2 text-center">
-                <span className="text-xs font-serif text-[#B87418] tracking-widest uppercase">സന്ധ്യാസമയത്തെ നിലവിളക്ക് പ്രഭ</span>
-              </div>
-            </div>
-          </div>
+            </motion.div>
 
-        </div>
-
-        {/* Deity & Spiritual Significance Spread */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center pt-12 sm:pt-16 border-t border-[#D8A43A]/30 mb-16 sm:mb-20 lg:mb-28">
-          <div className="lg:col-span-5">
-            <span className="section-index">[1.1] പ്രതിഷ്ഠാ വിശേഷം</span>
-            <h3 className="text-2xl sm:text-3xl font-bold font-serif text-[#6B1F1F] mb-4">ശ്രീ ധർമ്മശാസ്താവ്</h3>
-            <p className="text-base font-serif leading-[2.2] text-[#4A332B]/90">
-              {aboutData.mainDeity}
-            </p>
-          </div>
-          <div className="lg:col-span-7 bg-[#E8D9B5]/25 editorial-frame p-6 sm:p-12 rounded-xl">
-            <span className="section-index">[1.2] ആത്മീയ ചൈതന്യം</span>
-            <p className="text-base sm:text-lg font-serif leading-[2.2] text-[#4A332B]/90">
-              {aboutData.spiritualSignificance}
-            </p>
-          </div>
-        </div>
-
-        {/* Sanskrit Verse - Manuscript Style */}
-        <div className="max-w-4xl mx-auto editorial-frame bg-[#E8D9B5]/20 p-6 sm:p-12 lg:p-20 rounded-2xl text-center relative overflow-hidden">
-          <div className="absolute top-6 left-1/2 transform -translate-x-1/2 text-[#D8A43A]/20 text-8xl font-serif select-none pointer-events-none">
-            ॐ
-          </div>
-          <div className="relative z-10">
-            <span className="section-index">[1.3] പവിത്ര ശ്ലോകം</span>
-            <p className="text-xl sm:text-3xl font-serif font-bold text-[#6B1F1F] whitespace-pre-line leading-[1.9] sm:leading-[2.2] my-8">
-              {aboutData.sanskritVerse}
-            </p>
-            <div className="w-16 h-px bg-[#D8A43A] mx-auto my-6"></div>
-            <p className="text-base font-serif italic text-[#4A332B]/90 leading-relaxed max-w-xl mx-auto">
-              "{aboutData.meaning}"
-            </p>
+            {/* Verse card */}
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+              className="editorial-frame relative rounded-2xl bg-[#FFFDF7] p-6 sm:p-8 shadow-lg overflow-hidden"
+            >
+              <div className="absolute right-4 top-4 text-6xl text-[#D8A43A]/10 font-serif">ॐ</div>
+              <p className="font-serif text-xs uppercase tracking-[0.25em] text-[#B87418] mb-4">
+                ശാസ്താ ധ്യാന ശ്ലോകം
+              </p>
+              <blockquote className="font-serif text-base leading-[2] text-[#6B1F1F] whitespace-pre-line font-semibold">
+                {aboutData.sanskritVerse}
+              </blockquote>
+              <div className="my-4 h-px bg-[#D8A43A]/30" />
+              <p className="font-serif text-sm leading-relaxed text-[#4A332B]/75 italic">
+                {aboutData.meaning}
+              </p>
+            </motion.div>
           </div>
         </div>
-
       </div>
     </section>
   );

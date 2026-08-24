@@ -1,201 +1,104 @@
-import React, { useMemo, useState } from 'react';
-import {
-  ArrowLeft,
-  CheckCircle2,
-  Clock3,
-  Download,
-  HeartHandshake,
-  Home,
-  MailCheck,
-  Printer,
-  QrCode,
-  ReceiptText,
-  Send,
-  ShieldCheck,
+import React, { useState, useEffect } from 'react';
+import { 
+  ArrowLeft, CheckCircle2, Clock3, Download, HeartHandshake, Home, 
+  MailCheck, Printer, QrCode, ReceiptText, Send, ShieldCheck, 
+  Copy, ArrowRight, AlertTriangle 
 } from 'lucide-react';
-import { templeInfo } from '../data/templeData';
+import { 
+  TEMPLE_NAME_ML, TEMPLE_TAGLINE_ML, TEMPLE_TAGLINE_EN, 
+  TEMPLE_PHONE, UPI_ID, BANK_DETAILS, DAILY_REPORT_TIME, WHATSAPP_NUMBER 
+} from '../config/templeConfig';
 
-const initialForm = {
-  name: '',
-  mobile: '',
-  email: '',
-  amount: '',
-  purpose: '',
-  nakshatra: '',
-  address: '',
-  message: '',
-  transactionId: '',
-};
+const NAKSHATRAS = [
+  'Ashwini', 'Bharani', 'Karthika', 'Rohini', 'Makayiram', 'Thiruvathira', 
+  'Punartham', 'Pooyam', 'Ayilyam', 'Makam', 'Pooram', 'Uthram', 'Atham', 
+  'Chithira', 'Chothi', 'Vishakam', 'Anizham', 'Thrikketta', 'Moolam', 
+  'Pooradam', 'Uthradam', 'Thiruvonam', 'Avittam', 'Chathayam', 
+  'Pooruruttathi', 'Uthrattathi', 'Revathi'
+];
 
-const fieldClass =
-  'mt-1 w-full rounded-lg border border-[#D8A43A]/40 bg-[#FFFDF7] px-4 py-3 text-sm font-serif text-[#4A332B] outline-none transition focus:border-[#6B1F1F] focus:ring-2 focus:ring-[#D8A43A]/20';
-
-const actionClass =
-  'inline-flex items-center justify-center gap-2 rounded-full border border-[#D8A43A] bg-[#6B1F1F] px-5 py-3 text-xs font-serif uppercase tracking-widest text-[#FAF7F0] shadow-md transition hover:bg-[#4A1414]';
-
-function createDonationId() {
-  const now = new Date();
-  const datePart = now.toISOString().slice(0, 10).replaceAll('-', '');
-  const randomPart = Math.random().toString(36).slice(2, 7).toUpperCase();
-  return `NST-${datePart}-${randomPart}`;
-}
-
-function formatDate(date) {
-  return date.toLocaleDateString('en-IN', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  });
-}
-
-function formatTime(date) {
-  return date.toLocaleTimeString('en-IN', {
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-}
-
-function DetailRow({ label, value, strong = false }) {
-  return (
-    <div className="flex flex-col gap-1 border-b border-[#D8A43A]/25 pb-3 sm:flex-row sm:items-center sm:justify-between">
-      <span className="text-xs uppercase tracking-[0.18em] text-[#4A332B]/60">{label}</span>
-      <span className={`font-serif text-sm text-[#4A332B] ${strong ? 'font-bold text-[#6B1F1F]' : ''}`}>
-        {value || 'Not provided'}
-      </span>
-    </div>
-  );
-}
-
-function ReportPreview({ donation }) {
-  return (
-    <div className="editorial-frame rounded-2xl bg-[#FFFDF7] p-6 shadow-temple">
-      <div className="mb-5 flex items-center gap-3">
-        <MailCheck className="h-6 w-6 text-[#B87418]" />
-        <div>
-          <h3 className="font-serif text-xl font-bold text-[#6B1F1F]">Daily Gmail Report</h3>
-          <p className="font-serif text-xs uppercase tracking-[0.18em] text-[#4A332B]/55">Automatic at 8:00 PM</p>
-        </div>
-      </div>
-      <div className="space-y-3 rounded-xl border border-[#D8A43A]/35 bg-[#E8D9B5]/20 p-4 font-serif text-sm text-[#4A332B]/80">
-        <p className="font-bold text-[#6B1F1F]">Daily Temple Donation Report</p>
-        <p>Date: {donation?.date || 'DD-MM-YYYY'}</p>
-        <div className="h-px bg-[#D8A43A]/35" />
-        <p>Temple Name: {templeInfo.name}</p>
-        <p>Total Donations Received: {donation ? '1' : '0'}</p>
-        <p>Total Donation Amount: {donation ? `Rs. ${donation.amount}` : 'Rs. 0'}</p>
-        <div className="h-px bg-[#D8A43A]/35" />
-        <p>Donation ID: {donation?.donationId || 'Generated on submit'}</p>
-        <p>Name: {donation?.name || 'Devotee name'}</p>
-        <p>Mobile Number: {donation?.mobile || 'Mobile number'}</p>
-        <p>Donation Amount: {donation ? `Rs. ${donation.amount}` : 'Donation amount'}</p>
-        <p>Purpose: {donation?.purpose || 'Donation purpose'}</p>
-        <p>UPI Transaction ID: {donation?.transactionId || 'UTR/RRN'}</p>
-        <p>Submission Time: {donation?.time || '--:--'}</p>
-      </div>
-      <div className="mt-5 grid gap-3 text-xs font-serif text-[#4A332B]/70 sm:grid-cols-2">
-        <div className="rounded-xl border border-[#D8A43A]/30 bg-[#FAF7F0] p-4">
-          <ReceiptText className="mb-2 h-5 w-5 text-[#B87418]" />
-          No screenshots or file uploads are needed. The UTR/RRN identifies each donation.
-        </div>
-        <div className="rounded-xl border border-[#D8A43A]/30 bg-[#FAF7F0] p-4">
-          <Clock3 className="mb-2 h-5 w-5 text-[#B87418]" />
-          One organized report is sent daily to the official temple Gmail at 8:00 PM.
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function ReceiptCertificate({ donation }) {
-  return (
-    <div className="relative overflow-hidden rounded-2xl border-4 border-[#6B1F1F] bg-[#FFFDF7] p-4 shadow-2xl sm:border-[10px] sm:p-10">
-      <div className="absolute inset-3 rounded-xl border-2 border-[#D8A43A]" />
-      <div className="absolute left-5 top-5 h-10 w-10 rounded-br-[2rem] border-b border-r border-[#D8A43A]" />
-      <div className="absolute right-5 top-5 h-10 w-10 rounded-bl-[2rem] border-b border-l border-[#D8A43A]" />
-      <div className="absolute bottom-5 left-5 h-10 w-10 rounded-tr-[2rem] border-r border-t border-[#D8A43A]" />
-      <div className="absolute bottom-5 right-5 h-10 w-10 rounded-tl-[2rem] border-l border-t border-[#D8A43A]" />
-
-      <div className="relative z-10 text-center">
-        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-[#D8A43A] bg-[#6B1F1F] text-2xl text-[#F5C255]">
-          ॐ
-        </div>
-        <p className="text-xs font-serif uppercase tracking-[0.3em] text-[#B87418]">Temple Donation Receipt</p>
-        <h3 className="mt-3 text-xl font-bold text-[#6B1F1F] sm:text-4xl">{templeInfo.name}</h3>
-        <p className="mt-2 text-sm font-serif text-[#4A332B]/70">{templeInfo.tagline}</p>
-      </div>
-
-      <div className="relative z-10 my-6 sm:my-8 grid gap-4 rounded-xl border border-[#D8A43A]/40 bg-[#E8D9B5]/20 p-4 sm:p-5 font-serif">
-        <DetailRow label="Receipt Number" value={donation.receiptNo} strong />
-        <DetailRow label="Donation Date" value={donation.date} />
-        <DetailRow label="Donation ID" value={donation.donationId} strong />
-        <DetailRow label="Devotee Name" value={donation.name} strong />
-        <DetailRow label="Donation Amount" value={`Rs. ${donation.amount}`} strong />
-        <DetailRow label="Purpose" value={donation.purpose} />
-        <DetailRow label="UPI Transaction ID" value={donation.transactionId} strong />
-        <DetailRow label="Nakshatra" value={donation.nakshatra} />
-      </div>
-
-      <div className="relative z-10 grid gap-6 sm:grid-cols-[1fr_auto] sm:items-end">
-        <div className="rounded-xl bg-[#6B1F1F] p-6 text-center text-[#FAF7F0] shadow-md">
-          <p className="text-xs uppercase tracking-[0.28em] text-[#F5C255]">Blessing Message</p>
-          <p className="mt-3 font-serif text-lg italic leading-relaxed">
-            May Lord Dharma Sastha bless you and your family.
-          </p>
-        </div>
-        <div className="flex items-end justify-between gap-6 sm:block">
-          <div className="mb-4 flex h-24 w-24 items-center justify-center rounded-full border-2 border-dashed border-[#6B1F1F] bg-[#E8D9B5]/30 text-center text-[10px] font-bold uppercase text-[#6B1F1F] -rotate-6">
-            Temple Seal
-          </div>
-          <div className="text-center font-serif text-xs text-[#4A332B]">
-            <div className="mb-2 h-px w-32 bg-[#4A332B]" />
-            Authorized Temple Office
-          </div>
-        </div>
-      </div>
-
-      <div className="relative z-10 mt-8 flex flex-col items-center justify-between gap-4 border-t border-[#D8A43A]/35 pt-5 sm:flex-row">
-        <div className="flex items-center gap-3 font-serif text-xs text-[#4A332B]/70">
-          <QrCode className="h-10 w-10 text-[#6B1F1F]" />
-          Receipt record: {donation.donationId}
-        </div>
-        <p className="text-center font-serif text-xs uppercase tracking-[0.2em] text-emerald-700">
-          Donation Recorded
-        </p>
-      </div>
-    </div>
-  );
-}
+const PURPOSES = [
+  'General Donation', 'Neyyabhishekam', 'Pushpabhishekam', 
+  'Neeranjanam', 'Annadanam', 'Temple Renovation', 'Other'
+];
 
 export default function Donation() {
-  const [step, setStep] = useState('form');
-  const [formData, setFormData] = useState(initialForm);
-  const [donation, setDonation] = useState(null);
-  const reportTime = useMemo(() => '8:00 PM', []);
+  const [step, setStep] = useState('form'); // 'form' | 'payment' | 'verify' | 'receipt'
+  const [formData, setFormData] = useState({
+    name: '',
+    phone: '',
+    email: '',
+    amount: '',
+    purpose: 'General Donation',
+    nakshatra: '',
+    address: '',
+    message: ''
+  });
+  const [txnId, setTxnId] = useState('');
+  const [errors, setErrors] = useState({});
+  const [receiptData, setReceiptData] = useState(null);
+  const [copied, setCopied] = useState(false);
 
-  const handleChange = (event) => {
-    const { name, value } = event.target;
-    setFormData((current) => ({
-      ...current,
-      [name]: value,
-    }));
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+    if (errors[name]) {
+      setErrors(prev => ({ ...prev, [name]: '' }));
+    }
   };
 
-  const handleSubmit = (event) => {
-    event.preventDefault();
-    const now = new Date();
-    const donationId = createDonationId();
+  const validateForm = () => {
+    const newErrors = {};
+    if (!formData.name.trim()) newErrors.name = 'Name is required';
+    if (!formData.phone.trim()) {
+      newErrors.phone = 'Mobile number is required';
+    } else if (!/^\d{10}$/.test(formData.phone.replace(/\D/g, ''))) {
+      newErrors.phone = 'Valid 10-digit mobile number is required';
+    }
+    if (!formData.amount || Number(formData.amount) < 1) {
+      newErrors.amount = 'Valid amount (min 1) is required';
+    }
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const proceedToPayment = () => {
+    if (validateForm()) {
+      setStep('payment');
+    }
+  };
+
+  const copyUpiId = () => {
+    navigator.clipboard.writeText(UPI_ID);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const submitDonation = () => {
+    if (!txnId.trim()) {
+      setErrors({ txnId: 'Transaction ID is required' });
+      return;
+    }
+
+    const date = new Date();
+    const dateStr = date.toISOString().split('T')[0].replace(/-/g, '');
+    const randomSuffix = Math.random().toString(36).substring(2, 7).toUpperCase();
+    const donationId = `NST-${dateStr}-${randomSuffix}`;
     const receiptNo = `R-${donationId}`;
-    const record = {
-      ...formData,
+
+    const newReceipt = {
       donationId,
       receiptNo,
-      date: formatDate(now),
-      time: formatTime(now),
+      date: date.toISOString(),
+      ...formData,
+      txnId
     };
 
-    const existingRecords = JSON.parse(localStorage.getItem('templeDonations') || '[]');
-    localStorage.setItem('templeDonations', JSON.stringify([...existingRecords, record]));
-    setDonation(record);
+    // Save to local storage
+    const existing = JSON.parse(localStorage.getItem('templeDonations') || '[]');
+    localStorage.setItem('templeDonations', JSON.stringify([...existing, newReceipt]));
+
+    setReceiptData(newReceipt);
     setStep('receipt');
   };
 
@@ -204,160 +107,322 @@ export default function Donation() {
   };
 
   return (
-    <section id="donation" className="relative bg-[#FAF7F0] py-20 sm:py-24 lg:py-32 text-[#4A332B] paper-texture">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-16">
-        <div className="mb-12 sm:mb-16 lg:mb-20 text-center">
-          <span className="section-index">[9] Donation // Receipt // Daily Report</span>
-          <h2 className="mt-2 text-4xl font-bold leading-[1.1] tracking-tight text-[#6B1F1F] sm:text-6xl">
-            നല്ലായണി ശ്രീ ധർമ്മശാസ്താ ക്ഷേത്രം
-          </h2>
-          <p className="mx-auto mt-5 max-w-2xl font-serif text-base leading-relaxed text-[#4A332B]/75">
-            A peaceful UPI donation workflow with no login, no admin panel, no screenshots, and an immediate temple receipt.
-          </p>
-          <div className="mx-auto mt-6 h-px w-24 bg-[#D8A43A]" />
-        </div>
-
-        {step === 'form' && (
-          <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
-            <div className="space-y-8">
-              <div className="editorial-frame rounded-2xl bg-[#FFFDF7] p-5 sm:p-8 shadow-xl">
-                <div className="mb-6 flex items-center gap-3">
-                  <HeartHandshake className="h-6 w-6 text-[#B87418]" />
-                  <h3 className="font-serif text-2xl font-bold text-[#6B1F1F]">Temple UPI Donation</h3>
-                </div>
-
-                <div className="mx-auto mb-6 flex h-56 w-56 sm:h-64 sm:w-64 items-center justify-center rounded-2xl border-4 border-[#D8A43A] bg-white p-4 shadow-gold">
-                  <img src="/qr-code.png" alt="Temple UPI QR Code" className="h-full w-full rounded-lg object-contain" />
-                </div>
-
-                <div className="space-y-4 rounded-xl border border-[#D8A43A]/40 bg-[#E8D9B5]/20 p-5 font-serif text-sm">
-                  <DetailRow label="UPI ID" value={templeInfo.upiId} strong />
-                  <DetailRow label="Temple Account" value={templeInfo.bankDetails.name} />
-                  <DetailRow label="Bank" value={templeInfo.bankDetails.bank} />
-                </div>
-
-                <div className="mt-6 rounded-xl border border-[#6B1F1F]/15 bg-[#6B1F1F]/5 p-5 font-serif text-sm leading-relaxed text-[#4A332B]/80">
-                  Scan the QR code using any UPI app, complete the payment, then enter the UPI Transaction ID shown in your payment application.
-                </div>
-              </div>
-
-              <ReportPreview donation={donation} />
-            </div>
-
-            <form onSubmit={handleSubmit} className="editorial-frame rounded-2xl bg-[#FAF7F0] p-5 sm:p-8 shadow-xl">
-              <div className="mb-6 flex items-center gap-3">
-                <ReceiptText className="h-6 w-6 text-[#B87418]" />
-                <h3 className="font-serif text-2xl font-bold text-[#6B1F1F]">Donation Details</h3>
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-2">
-                <label className="font-serif text-xs text-[#4A332B]/75">
-                  Full Name *
-                  <input name="name" value={formData.name} onChange={handleChange} required className={fieldClass} />
-                </label>
-                <label className="font-serif text-xs text-[#4A332B]/75">
-                  Mobile Number *
-                  <input name="mobile" value={formData.mobile} onChange={handleChange} required className={fieldClass} />
-                </label>
-                <label className="font-serif text-xs text-[#4A332B]/75">
-                  Email Address
-                  <input name="email" type="email" value={formData.email} onChange={handleChange} className={fieldClass} />
-                </label>
-                <label className="font-serif text-xs text-[#4A332B]/75">
-                  Donation Amount *
-                  <input name="amount" type="number" min="1" value={formData.amount} onChange={handleChange} required className={fieldClass} />
-                </label>
-                <label className="font-serif text-xs text-[#4A332B]/75 sm:col-span-2">
-                  Purpose of Donation *
-                  <input name="purpose" value={formData.purpose} onChange={handleChange} required className={fieldClass} />
-                </label>
-                <label className="font-serif text-xs text-[#4A332B]/75">
-                  Nakshatra
-                  <input name="nakshatra" value={formData.nakshatra} onChange={handleChange} className={fieldClass} />
-                </label>
-                <label className="font-serif text-xs text-[#4A332B]/75">
-                  UPI Transaction ID (UTR/RRN) *
-                  <input name="transactionId" value={formData.transactionId} onChange={handleChange} required className={fieldClass} />
-                </label>
-                <div className="rounded-xl border border-[#D8A43A]/35 bg-[#FFFDF7] p-4 font-serif text-xs leading-relaxed text-[#4A332B]/75 sm:col-span-2">
-                  Please enter the UPI Transaction ID shown in your payment application. This helps the temple identify your donation.
-                </div>
-                <label className="font-serif text-xs text-[#4A332B]/75 sm:col-span-2">
-                  Address
-                  <textarea name="address" value={formData.address} onChange={handleChange} rows="2" className={fieldClass} />
-                </label>
-                <label className="font-serif text-xs text-[#4A332B]/75 sm:col-span-2">
-                  Message
-                  <textarea name="message" value={formData.message} onChange={handleChange} rows="2" className={fieldClass} />
-                </label>
-              </div>
-
-              <button
-                type="submit"
-                className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#D8A43A] bg-[#6B1F1F] py-4 font-serif text-xs uppercase tracking-widest text-[#FAF7F0] shadow-lg transition hover:bg-[#4A1414]"
-              >
-                <Send className="h-4 w-4 text-[#F5C255]" />
-                Submit Donation
-              </button>
-            </form>
+    <div className="min-h-screen bg-[#FAF7F0] text-[#4A332B] paper-texture py-12 px-4 print:py-0 print:px-0">
+      <div className="max-w-4xl mx-auto editorial-frame border border-[#D8A43A] bg-white p-6 md:p-10 shadow-xl relative overflow-hidden print:shadow-none print:border-none print:p-0">
+        
+        {/* Header - Hidden in print view of other steps, customized in receipt step */}
+        {step !== 'receipt' && (
+          <div className="text-center mb-10 pb-6 border-b border-[#D8A43A]/30 print:hidden">
+            <HeartHandshake className="w-12 h-12 text-[#6B1F1F] mx-auto mb-4" />
+            <h1 className="text-3xl font-bold font-malayalam mb-2 text-[#6B1F1F]">Temple Offerings & Donations</h1>
+            <p className="text-sm text-gray-600">Support {TEMPLE_NAME_ML}</p>
           </div>
         )}
 
-        {step === 'receipt' && donation && (
-          <div className="mx-auto max-w-4xl">
-            <div className="mb-6 rounded-2xl border border-emerald-700/30 bg-emerald-50 p-5 text-center font-serif text-emerald-800">
-              <CheckCircle2 className="mx-auto mb-2 h-7 w-7" />
-              Donation submitted successfully. Donation ID: {donation.donationId}
-            </div>
-
-            <ReceiptCertificate donation={donation} />
-
-            <div className="mt-8 grid gap-3 sm:flex sm:flex-wrap sm:justify-center">
-              <button onClick={handlePrint} className={actionClass}>
-                <Download className="h-4 w-4" />
-                Download PDF
-              </button>
-              <button onClick={handlePrint} className={actionClass}>
-                <Printer className="h-4 w-4" />
-                Print Receipt
-              </button>
-              <a href="#home" className={actionClass}>
-                <Home className="h-4 w-4" />
-                Return to Home
-              </a>
-              <button
-                onClick={() => {
-                  setFormData(initialForm);
-                  setStep('form');
-                }}
-                className="inline-flex items-center justify-center gap-2 rounded-full border border-[#D8A43A] bg-[#FAF7F0] px-5 py-3 text-xs font-serif uppercase tracking-widest text-[#4A332B] shadow-sm transition hover:bg-[#E8D9B5]/40"
-              >
-                <ArrowLeft className="h-4 w-4" />
-                New Donation
-              </button>
-            </div>
-
-            <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_0.8fr]">
-              <ReportPreview donation={donation} />
-              <div className="editorial-frame rounded-2xl bg-[#FAF7F0] p-6 shadow-temple">
-                <div className="mb-4 flex items-center gap-3">
-                  <ShieldCheck className="h-6 w-6 text-[#B87418]" />
-                  <h3 className="font-serif text-xl font-bold text-[#6B1F1F]">Secure Record Stored</h3>
+        {/* STEP 1: Form */}
+        {step === 'form' && (
+          <div className="grid md:grid-cols-2 gap-10">
+            <div className="space-y-6">
+              <h2 className="text-xl font-bold text-[#6B1F1F] flex items-center gap-2 border-b border-[#D8A43A]/30 pb-2">
+                <ShieldCheck className="w-5 h-5" /> Devotee Details
+              </h2>
+              
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-semibold mb-1">Full Name *</label>
+                  <input type="text" name="name" value={formData.name} onChange={handleInputChange} 
+                    className="w-full border border-gray-300 rounded p-2 focus:outline-none focus:border-[#D8A43A]" />
+                  {errors.name && <p className="text-red-500 text-xs mt-1">{errors.name}</p>}
                 </div>
-                <div className="space-y-3 font-serif text-sm text-[#4A332B]/75">
-                  <p>Donation record includes Donation ID, date, time, name, phone, email, amount, purpose, nakshatra, UPI Transaction ID, and receipt number.</p>
-                  <p>The daily report is scheduled for {reportTime} and sent as one organized email to the official temple Gmail.</p>
-                  <p>No screenshots, uploads, admin panel, manual verification, or user login are part of this workflow.</p>
+                
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-semibold mb-1">Mobile *</label>
+                    <input type="tel" name="phone" value={formData.phone} onChange={handleInputChange} 
+                      className="w-full border border-gray-300 rounded p-2 focus:outline-none focus:border-[#D8A43A]" />
+                    {errors.phone && <p className="text-red-500 text-xs mt-1">{errors.phone}</p>}
+                  </div>
+                  <div>
+                    <label className="block text-sm font-semibold mb-1">Email</label>
+                    <input type="email" name="email" value={formData.email} onChange={handleInputChange} 
+                      className="w-full border border-gray-300 rounded p-2 focus:outline-none focus:border-[#D8A43A]" />
+                  </div>
                 </div>
-                <div className="mt-5 flex items-center gap-2 rounded-xl border border-[#D8A43A]/40 bg-[#FFFDF7] p-4 font-serif text-xs text-[#4A332B]/70">
-                  <ReceiptText className="h-5 w-5 text-[#6B1F1F]" />
-                  Receipt Number: {donation.receiptNo}
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-semibold mb-1">Amount (₹) *</label>
+                    <input type="number" name="amount" min="1" value={formData.amount} onChange={handleInputChange} 
+                      className="w-full border border-gray-300 rounded p-2 focus:outline-none focus:border-[#D8A43A]" />
+                    {errors.amount && <p className="text-red-500 text-xs mt-1">{errors.amount}</p>}
+                  </div>
+                  <div>
+                    <label className="block text-sm font-semibold mb-1">Purpose *</label>
+                    <select name="purpose" value={formData.purpose} onChange={handleInputChange} 
+                      className="w-full border border-gray-300 rounded p-2 focus:outline-none focus:border-[#D8A43A]">
+                      {PURPOSES.map(p => <option key={p} value={p}>{p}</option>)}
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-semibold mb-1">Nakshatra (Star)</label>
+                  <select name="nakshatra" value={formData.nakshatra} onChange={handleInputChange} 
+                    className="w-full border border-gray-300 rounded p-2 focus:outline-none focus:border-[#D8A43A]">
+                    <option value="">Select Nakshatra</option>
+                    {NAKSHATRAS.map(n => <option key={n} value={n}>{n}</option>)}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-semibold mb-1">Address</label>
+                  <textarea name="address" value={formData.address} onChange={handleInputChange} rows="2"
+                    className="w-full border border-gray-300 rounded p-2 focus:outline-none focus:border-[#D8A43A]"></textarea>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-semibold mb-1">Message (Optional)</label>
+                  <textarea name="message" value={formData.message} onChange={handleInputChange} rows="2"
+                    className="w-full border border-gray-300 rounded p-2 focus:outline-none focus:border-[#D8A43A]"></textarea>
                 </div>
               </div>
             </div>
+
+            <div className="space-y-6">
+              <div className="bg-[#FAF7F0] p-6 border border-[#D8A43A] rounded-lg">
+                <h3 className="font-bold text-[#6B1F1F] mb-4 flex items-center gap-2">
+                  <QrCode className="w-5 h-5" /> Payment Details
+                </h3>
+                <div className="text-center mb-6">
+                  <img src="/qr-code.png" alt="Temple UPI QR Code" className="w-48 h-48 mx-auto border-4 border-white shadow-md rounded-xl" />
+                  <p className="mt-2 text-sm font-medium">Scan to Pay</p>
+                </div>
+                
+                <div className="space-y-3 text-sm">
+                  <div className="flex justify-between items-center p-2 bg-white rounded border border-gray-200">
+                    <span className="font-medium">UPI ID:</span>
+                    <span className="font-mono text-[#6B1F1F]">{UPI_ID}</span>
+                  </div>
+                  
+                  <div className="mt-4 border-t border-[#D8A43A]/30 pt-4">
+                    <p className="font-bold mb-2">Bank Details (NEFT/IMPS):</p>
+                    <p>Bank: {BANK_DETAILS.bankName}</p>
+                    <p>Acc Name: {BANK_DETAILS.accountName}</p>
+                    <p>Acc No: <span className="font-mono">{BANK_DETAILS.accountNumber}</span></p>
+                    <p>IFSC: <span className="font-mono">{BANK_DETAILS.ifsc}</span></p>
+                    <p>Branch: {BANK_DETAILS.branch}</p>
+                  </div>
+                </div>
+              </div>
+              
+              <button onClick={proceedToPayment} 
+                className="w-full bg-[#6B1F1F] text-white py-3 rounded font-bold hover:bg-[#8B2F2F] transition-colors flex items-center justify-center gap-2">
+                PROCEED TO PAYMENT <ArrowRight className="w-5 h-5" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* STEP 2: Payment Instructions */}
+        {step === 'payment' && (
+          <div className="max-w-xl mx-auto space-y-6">
+            <div className="bg-orange-50 border-l-4 border-orange-500 p-4 mb-6 flex items-start gap-3">
+              <AlertTriangle className="w-6 h-6 text-orange-500 shrink-0" />
+              <p className="text-sm text-orange-800">
+                <strong>Please complete the UPI payment before proceeding.</strong><br/>
+                Scan the QR code or use the UPI ID below to pay <span className="font-bold">₹{formData.amount}</span>.
+              </p>
+            </div>
+
+            <div className="text-center bg-[#FAF7F0] p-8 border border-[#D8A43A] rounded-lg">
+              <h2 className="text-2xl font-bold text-[#6B1F1F] mb-6">Make Payment</h2>
+              <img src="/qr-code.png" alt="QR Code" className="w-64 h-64 mx-auto border-8 border-white shadow-lg rounded-2xl mb-6" />
+              
+              <div className="flex items-center justify-center gap-4 mb-4">
+                <span className="text-lg font-mono bg-white px-4 py-2 border border-gray-300 rounded">{UPI_ID}</span>
+                <button onClick={copyUpiId} className="p-2 bg-gray-200 hover:bg-gray-300 rounded flex items-center gap-2 transition-colors">
+                  {copied ? <CheckCircle2 className="w-5 h-5 text-green-600" /> : <Copy className="w-5 h-5" />}
+                  <span className="text-sm">{copied ? 'Copied' : 'Copy'}</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="flex gap-4">
+              <button onClick={() => setStep('form')} className="flex-1 py-3 border border-gray-400 text-gray-700 rounded font-bold hover:bg-gray-50 flex items-center justify-center gap-2">
+                <ArrowLeft className="w-5 h-5" /> GO BACK
+              </button>
+              <button onClick={() => setStep('verify')} className="flex-1 py-3 bg-[#6B1F1F] text-white rounded font-bold hover:bg-[#8B2F2F] flex items-center justify-center gap-2 shadow-lg">
+                I HAVE COMPLETED PAYMENT
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* STEP 3: Verify & Transaction ID */}
+        {step === 'verify' && (
+          <div className="max-w-xl mx-auto space-y-6">
+            <button onClick={() => setStep('payment')} className="text-gray-500 hover:text-[#6B1F1F] flex items-center gap-1 text-sm font-medium mb-4">
+              <ArrowLeft className="w-4 h-4" /> Back to payment info
+            </button>
+            
+            <div className="bg-blue-50 border-l-4 border-blue-500 p-4 flex items-start gap-3">
+              <ShieldCheck className="w-6 h-6 text-blue-500 shrink-0 mt-0.5" />
+              <p className="text-sm text-blue-800">
+                <strong>Provide Transaction Details</strong><br/>
+                This helps the temple identify your donation. This does NOT verify payment independently. Receipt is generated based on the information you provide.
+              </p>
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-semibold mb-1">Enter UPI Transaction ID (UTR/RRN) *</label>
+                <input type="text" value={txnId} onChange={(e) => { setTxnId(e.target.value); setErrors(prev => ({...prev, txnId: ''})); }} 
+                  className="w-full border border-gray-300 rounded p-3 text-lg font-mono focus:outline-none focus:border-[#D8A43A]" 
+                  placeholder="e.g. 312345678901" />
+                {errors.txnId && <p className="text-red-500 text-xs mt-1">{errors.txnId}</p>}
+              </div>
+              
+              <div className="bg-gray-50 p-4 border border-gray-200 rounded grid grid-cols-2 gap-4 text-sm">
+                <div>
+                  <span className="text-gray-500 block">Amount</span>
+                  <span className="font-bold text-lg">₹{formData.amount}</span>
+                </div>
+                <div>
+                  <span className="text-gray-500 block">Date</span>
+                  <span className="font-bold">{new Date().toLocaleDateString()}</span>
+                </div>
+              </div>
+            </div>
+
+            <button onClick={submitDonation} className="w-full py-4 bg-[#6B1F1F] text-white rounded font-bold text-lg hover:bg-[#8B2F2F] shadow-lg flex items-center justify-center gap-2">
+              <Send className="w-5 h-5" /> SUBMIT DONATION RECORD
+            </button>
+          </div>
+        )}
+
+        {/* STEP 4: Receipt */}
+        {step === 'receipt' && receiptData && (
+          <div className="space-y-8">
+            <div className="bg-green-50 border border-green-200 p-4 rounded-lg flex flex-col md:flex-row items-center justify-between print:hidden">
+              <div className="flex items-center gap-3 text-green-800 mb-4 md:mb-0">
+                <CheckCircle2 className="w-6 h-6 text-green-600" />
+                <div>
+                  <p className="font-bold">Donation record submitted successfully.</p>
+                  <p className="text-sm">Donation ID: <span className="font-mono">{receiptData.donationId}</span></p>
+                </div>
+              </div>
+              <div className="flex gap-2">
+                <button onClick={handlePrint} className="bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded flex items-center gap-2 hover:bg-gray-50 transition-colors text-sm font-medium shadow-sm">
+                  <Printer className="w-4 h-4" /> Print / PDF
+                </button>
+                <button onClick={() => { setStep('form'); setFormData({...formData, amount: '', purpose: 'General Donation', message: ''}); setTxnId(''); }} 
+                  className="bg-[#6B1F1F] text-white px-4 py-2 rounded hover:bg-[#8B2F2F] transition-colors text-sm font-medium shadow-sm">
+                  New Donation
+                </button>
+              </div>
+            </div>
+
+            {/* Printable Receipt Area */}
+            <div className="receipt-container border-2 border-[#D8A43A] p-8 max-w-2xl mx-auto bg-white relative">
+              {/* Decorative Corners */}
+              <div className="absolute top-0 left-0 w-8 h-8 border-t-4 border-l-4 border-[#6B1F1F]"></div>
+              <div className="absolute top-0 right-0 w-8 h-8 border-t-4 border-r-4 border-[#6B1F1F]"></div>
+              <div className="absolute bottom-0 left-0 w-8 h-8 border-b-4 border-l-4 border-[#6B1F1F]"></div>
+              <div className="absolute bottom-0 right-0 w-8 h-8 border-b-4 border-r-4 border-[#6B1F1F]"></div>
+
+              <div className="text-center mb-8 pb-6 border-b-2 border-dashed border-[#D8A43A]/50">
+                <div className="w-16 h-16 mx-auto bg-orange-100 rounded-full flex items-center justify-center mb-3 border-2 border-orange-300 text-orange-600 font-malayalam text-2xl font-bold">
+                  ഓം
+                </div>
+                <h1 className="text-2xl md:text-3xl font-bold font-malayalam text-[#6B1F1F] mb-1">{TEMPLE_NAME_ML}</h1>
+                <p className="text-sm text-gray-600 mb-4">{TEMPLE_TAGLINE_EN}</p>
+                <h2 className="text-xl font-bold tracking-widest text-[#D8A43A] uppercase">Donation Receipt</h2>
+              </div>
+
+              <div className="flex justify-between items-start mb-8 text-sm">
+                <div>
+                  <p><span className="text-gray-500 w-24 inline-block">Receipt No:</span> <span className="font-mono font-bold text-[#6B1F1F]">{receiptData.receiptNo}</span></p>
+                  <p><span className="text-gray-500 w-24 inline-block">Date:</span> <span>{new Date(receiptData.date).toLocaleString()}</span></p>
+                </div>
+                <div className="text-right">
+                  <p><span className="text-gray-500">Status:</span> <span className="font-bold text-amber-600">Donation Recorded</span></p>
+                </div>
+              </div>
+
+              <div className="mb-8">
+                <table className="w-full text-left">
+                  <tbody>
+                    <tr className="border-b border-gray-100">
+                      <th className="py-3 text-gray-500 w-1/3">Received with thanks from</th>
+                      <td className="py-3 font-bold text-lg">{receiptData.name}</td>
+                    </tr>
+                    <tr className="border-b border-gray-100">
+                      <th className="py-3 text-gray-500">The sum of (INR)</th>
+                      <td className="py-3 font-bold text-xl text-[#6B1F1F]">₹{receiptData.amount}</td>
+                    </tr>
+                    <tr className="border-b border-gray-100">
+                      <th className="py-3 text-gray-500">Towards (Purpose)</th>
+                      <td className="py-3 font-medium">{receiptData.purpose}</td>
+                    </tr>
+                    {receiptData.nakshatra && (
+                      <tr className="border-b border-gray-100">
+                        <th className="py-3 text-gray-500">Nakshatra</th>
+                        <td className="py-3">{receiptData.nakshatra}</td>
+                      </tr>
+                    )}
+                    <tr className="border-b border-gray-100">
+                      <th className="py-3 text-gray-500">Transaction Ref</th>
+                      <td className="py-3 font-mono text-sm">{receiptData.txnId}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="text-center italic text-[#6B1F1F] font-serif mb-12">
+                "May Lord Dharma Sastha bless you and your family"
+              </div>
+
+              <div className="flex justify-between items-end mt-12 pt-8">
+                <div className="text-center">
+                  <div className="w-20 h-20 mx-auto border-2 border-red-800/30 rounded-full flex items-center justify-center rotate-[-15deg] opacity-70 mb-2">
+                    <span className="text-[10px] font-bold text-red-800/60 uppercase text-center leading-tight">Temple<br/>Seal</span>
+                  </div>
+                </div>
+                <div className="text-center">
+                  <div className="border-b border-gray-800 w-48 mb-2"></div>
+                  <p className="text-xs text-gray-600 uppercase tracking-wider">Authorized Signatory</p>
+                </div>
+              </div>
+
+              <div className="mt-8 pt-4 border-t border-gray-200 flex justify-between items-center text-xs text-gray-400">
+                <div className="flex items-center gap-1">
+                  <QrCode className="w-4 h-4" /> Ref: {receiptData.donationId}
+                </div>
+                <div>Swamiye Saranam Ayyappa</div>
+              </div>
+            </div>
+
+            {/* Daily Report Preview - Print Hidden */}
+            <div className="max-w-2xl mx-auto bg-white p-6 border border-gray-200 rounded-lg shadow-sm print:hidden">
+              <h3 className="text-lg font-bold text-gray-800 mb-3 flex items-center gap-2">
+                <Clock3 className="w-5 h-5 text-blue-600" /> Daily Report Sync
+              </h3>
+              <p className="text-sm text-gray-600 mb-4">
+                Your donation record has been queued. The temple office reviews all online submissions daily at <span className="font-bold">{DAILY_REPORT_TIME}</span> via automated WhatsApp reports.
+              </p>
+              <div className="bg-gray-50 p-3 rounded font-mono text-xs text-gray-700 whitespace-pre overflow-x-auto border border-gray-200">
+                [PREVIEW OF OFFICE REPORT ENTRY]{'\n'}
+                Time: {new Date(receiptData.date).toLocaleTimeString()}{'\n'}
+                Name: {receiptData.name}{'\n'}
+                Amount: ₹{receiptData.amount}{'\n'}
+                Purpose: {receiptData.purpose}{'\n'}
+                Ref: {receiptData.txnId}
+              </div>
+            </div>
+
           </div>
         )}
       </div>
-    </section>
+    </div>
   );
 }
