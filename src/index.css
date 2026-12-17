@@ -868,7 +868,7 @@
     max-width: 100%;
   }
 
-  section:not(.hero-cinematic) {
+  section:not(.hero-cinematic):not(#grand-slokas):not(#grand-gallery):not(#grand-contact) {
     padding-top: 4.5rem !important;
     padding-bottom: 4.5rem !important;
   }
@@ -1433,25 +1433,54 @@
 }
 
 /* 3. Sacred Floating Flower Petals */
+.petal-wind {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  animation: temple-breeze 24s ease-in-out infinite;
+}
+
+@keyframes temple-breeze {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  17% { transform: translate3d(var(--gust), -1.2cqh, 0); }
+  29% { transform: translate3d(calc(var(--gust) * .45), 0, 0); }
+  40% { transform: translate3d(calc(var(--gust) * .85), -.6cqh, 0); }
+  66% { transform: translate3d(calc(var(--gust) * -.9), -1.4cqh, 0); }
+  83% { transform: translate3d(calc(var(--gust) * -.25), 0, 0); }
+  91% { transform: translate3d(calc(var(--gust) * -.38), -.3cqh, 0); }
+}
+
 .living-petal-sway {
-  animation: petal-fall-drift linear infinite;
+  animation: petal-fall-drift linear both;
+}
+
+@media (max-width: 900px) {
+  .petal-wind:nth-child(n+25) { display: none; }
+}
+
+@media (max-width: 540px) {
+  .petal-wind:nth-child(n+21) { display: none; }
+}
+
+.living-petal-sway img {
+  width: 100%;
+  animation: lotus-flutter ease-in-out infinite alternate;
+}
+
+@keyframes lotus-flutter {
+  from { transform: translateX(-42%) rotateY(-36deg) rotate(-16deg); }
+  to { transform: translateX(42%) rotateY(30deg) rotate(16deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .petal-wind { display: none; }
 }
 
 @keyframes petal-fall-drift {
-  0% {
-    transform: translate3d(0, -5vh, 0) rotate(0deg);
-    opacity: 0;
-  }
-  10% {
-    opacity: 0.75;
-  }
-  90% {
-    opacity: 0.65;
-  }
-  100% {
-    transform: translate3d(12vw, 105vh, 0) rotate(540deg);
-    opacity: 0;
-  }
+  0% { transform: translate3d(0, -100%, 0) rotate(var(--angle)); opacity: 0; }
+  7%, 93% { opacity: var(--petal-opacity); }
+  100% { transform: translate3d(var(--drift), 100cqh, 0) rotate(calc(var(--angle) + var(--turn))); opacity: 0; }
 }
 
 /* 4. Radiant Blinking Stars */

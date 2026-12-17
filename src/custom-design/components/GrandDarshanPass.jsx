@@ -152,7 +152,7 @@ export default function GrandDarshanPass({ isOpen, onClose }) {
                     <Clock className="w-4 h-4 text-[#F5C255]" />
                     <div>
                       <div className="font-bold text-xs">പ്രഭാത ദർശനം</div>
-                      <div className="text-[11px] opacity-85">05:00 AM – 12:30 PM</div>
+                      <div className="text-[11px] opacity-85">05:00 AM – 07:00 AM (ശനി/വിശേഷം: 08:30 AM)</div>
                     </div>
                   </label>
 
@@ -174,7 +174,7 @@ export default function GrandDarshanPass({ isOpen, onClose }) {
                     <Clock className="w-4 h-4 text-[#F5C255]" />
                     <div>
                       <div className="font-bold text-xs">സായാഹ്ന ദർശനം</div>
-                      <div className="text-[11px] opacity-85">04:30 PM – 08:30 PM</div>
+                      <div className="text-[11px] opacity-85">05:00 PM – 07:00 PM</div>
                     </div>
                   </label>
                 </div>
@@ -238,7 +238,7 @@ export default function GrandDarshanPass({ isOpen, onClose }) {
                 <div>
                   <span className="text-[#F5C255]/80 block mb-0.5">സമയം:</span>
                   <span className="font-bold text-sm text-white">
-                    {passData.slot === 'morning' ? 'പ്രഭാതം (05:00 AM - 12:30 PM)' : 'സായാഹ്നം (04:30 PM - 08:30 PM)'}
+                    {passData.slot === 'morning' ? 'പ്രഭാതം (05:00 AM - 07:00 AM / ശനി 08:30 AM)' : 'സായാഹ്നം (05:00 PM - 07:00 PM)'}
                   </span>
                 </div>
                 <div>

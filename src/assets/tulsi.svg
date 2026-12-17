@@ -1,0 +1,5 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 52">
+ <linearGradient id="leaf"><stop stop-color="#517b27"/><stop offset=".5" stop-color="#93bd49"/><stop offset="1" stop-color="#33752d"/></linearGradient>
+ <path fill="url(#leaf)" d="M18 1Q14 9 6 13L8 14 2 20 5 20 1 27 4 27Q1 39 15 44Q28 41 29 30L31 31 29 23 31 24 27 16 29 16Q22 10 18 1"/>
+ <path stroke="#d4e390" fill="none" d="M14 51Q17 30 18 6M15 38L6 29M16 30L7 21M17 23L12 16M15 38L26 28M16 30L26 20M17 22L23 15"/>
+</svg>

@@ -1,0 +1,13 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 52">
+  <defs>
+    <linearGradient id="blush" x2=".24" y2="1">
+      <stop stop-color="#c81760"/>
+      <stop offset=".35" stop-color="#ff75a7"/>
+      <stop offset=".8" stop-color="#ffd1dc"/>
+      <stop offset="1" stop-color="#fff0d0"/>
+    </linearGradient>
+  </defs>
+  <path d="M20 1C15 10-1 18 2 33Q4 44 14 51C32 43 36 28 20 1Z" fill="url(#blush)" stroke="#d94179" stroke-width=".6"/>
+  <path d="M20 1Q29 28 14 51C32 43 36 28 20 1Z" fill="#cb2466" opacity=".36"/>
+  <path d="M14 50Q6 30 20 4M14 49Q-1 30 14 14M15 49Q26 31 22 17" fill="none" stroke="#fff5ed" stroke-opacity=".6"/>
+</svg>

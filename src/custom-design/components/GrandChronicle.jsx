@@ -1,80 +1,149 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { BookOpen, Sparkles, Flame, Shield, Heart } from 'lucide-react';
-import { GRAND_TEMPLE_INFO } from '../data/grandTempleData';
+import { BookOpen, Sparkles, Flame, Shield, Landmark, History, Compass, Heart } from 'lucide-react';
+
+const HISTORY_CHAPTERS = [
+  {
+    id: 'legend',
+    title: 'ചരിത്രവും ഐതിഹ്യവും',
+    icon: Flame,
+    paragraphs: [
+      'ഭാരതത്തിന്റെ ആത്മീയ പൈതൃകത്തിൽ അനശ്വര സ്ഥാനമലങ്കരിക്കുന്ന, സഹസ്രാബ്ദങ്ങളുടെ ദിവ്യചരിത്രം പേറുന്ന അപൂർവ ദേവാലയങ്ങളിൽ ഒന്നാണ് നല്ലായണി ശ്രീ ധർമ്മശാസ്താ ക്ഷേത്രം.',
+      'പുരാതന കാലത്ത് വേദപാരായണവും യജ്ഞയാഗാദികളും കൊണ്ട് വിശുദ്ധമായിരുന്ന കോവിൽ വിളാകം എന്ന ബ്രാഹ്മണ ഗ്രാമമായ ഈ പുണ്യഭൂമിയിൽ, യോഗീശ്വര തുല്യനായ മഹർഷിക്ക് ദിവ്യദർശനത്തിലൂടെ പ്രത്യക്ഷപ്പെട്ട ആദി ധർമ്മശാസ്താവിനെ അഗസ്ത്യമഹർഷി പ്രതിഷ്ഠിച്ചുവെന്നാണ് തലമുറകളിലൂടെ കൈമാറിവരുന്ന ഐതിഹ്യവും വിശ്വാസവും.',
+      'ഇവിടെ ശ്രീധർമ്മശാസ്താവ് ധന്വന്തരീ–മോഹിനീ സങ്കൽപ്പത്തിൽ വൈദ്യനാഥനായ മഹാവൈദ്യനായി ആരാധിക്കപ്പെടുന്നു. വലതുകൈയിൽ സർവരോഗശാന്തിയും സർവൈശ്വര്യവും പ്രദാനം ചെയ്യുന്ന അമൃതും ഇടതുകൈയിൽ നീലത്താമരയും ധരിച്ച്, ആത്മീയ ഉണർവും ശാരീരികാരോഗ്യവും ഒരുപോലെ അനുഗ്രഹിക്കുന്ന കാരുണ്യമൂർത്തിയായാണ് ഭഗവാൻ ഇവിടെ വിരാജിക്കുന്നത്.',
+      'ഭക്തിപൂർവ്വം ഭഗവാനെ ദർശിച്ച് ആരംഭിക്കുന്ന സത്കർമ്മങ്ങൾ വിജയകരമായി പൂർത്തീകരിക്കപ്പെടുകയും, രോഗദുരിതങ്ങൾക്ക് ആശ്വാസവും ജീവിതത്തിൽ ഐശ്വര്യവും കൈവരുകയും ചെയ്യുമെന്നത് തലമുറകളായി ഭക്തജനങ്ങൾ അനുഭവിച്ചറിഞ്ഞ വിശ്വാസമാണ്.',
+    ],
+  },
+  {
+    id: 'name-origin',
+    title: "'നല്ലായണി' എന്ന പേരിന്റെ ഉത്ഭവം",
+    icon: Compass,
+    paragraphs: [
+      'കച്ചവടത്തിലും കാർഷികസമൃദ്ധിയിലും പ്രശസ്തമായിരുന്ന ഈ പ്രദേശത്ത്, എല്ലാ മംഗളകർമ്മങ്ങൾക്കും "നല്ല യാനം" (നല്ല തുടക്കം) പ്രദാനം ചെയ്യുന്ന ദേവനെന്ന നിലയിൽ ശ്രീധർമ്മശാസ്താവ് ആരാധിക്കപ്പെട്ടു. കാലക്രമേണ "നല്ല യാനം" എന്ന നാമം രൂപാന്തരപ്പെട്ട് "നല്ലായണി" എന്ന പേരിൽ പ്രസിദ്ധമായി.',
+      'ഭഗവാന്റെ അഭിഷേകതൈലം ഇന്നും വാതസംബന്ധമായ രോഗങ്ങൾക്ക് ഔഷധമാണെന്ന വിശ്വാസത്തോടെ ഭക്തജനങ്ങൾ സ്വീകരിച്ചുവരുന്നു.',
+    ],
+  },
+  {
+    id: 'grandeur',
+    title: 'മഹാക്ഷേത്രത്തിന്റെ പ്രൗഢി',
+    icon: Landmark,
+    paragraphs: [
+      'പൂർണമായും കരിങ്കല്ലിൽ നിർമ്മിച്ച ശ്രീകോവിൽ, നാലമ്പലം, ബലിക്കൽമണ്ഡപം, വലിയമ്പലം, ആനക്കൊട്ടിൽ, വിശാലമായ ക്ഷേത്രക്കുളം, ഏക്കറുകണക്കിന് ദേവസ്വം ഭൂമികൾ എന്നിവയാൽ സമ്പന്നമായിരുന്ന ഈ മഹാക്ഷേത്രം തിരുവിതാംകൂർ രാജവംശം, ചോളരാജവംശം എന്നിവയുൾപ്പെടെ നിരവധി രാജപരമ്പരകളുടെയും മഹാതപസ്വികളുടെയും ദർശനപുണ്യം ലഭിച്ച ദിവ്യക്ഷേത്രമായിരുന്നു.',
+    ],
+  },
+  {
+    id: 'decline',
+    title: 'കാലത്തിന്റെ പരീക്ഷണം',
+    icon: History,
+    paragraphs: [
+      'കാലത്തിന്റെ പ്രവാഹത്തിൽ ക്ഷേത്രത്തിന്റെ ഭൂമികളും സ്വത്തുക്കളും അന്യാധീനമാവുകയും, പരിപാലനത്തിന്റെ അഭാവത്തിൽ ക്ഷേത്രം ജീർണാവസ്ഥയിലേക്കു നീങ്ങുകയും ചെയ്തു. ശ്രീകോവിൽ ഒഴികെയുള്ള മിക്ക നിർമ്മിതികളും കാലപ്പഴക്കത്താലും പ്രകൃതിക്ഷോഭങ്ങളാലും തകർന്നു. ബലിക്കല്ലുകൾ ഉൾപ്പെടെയുള്ള അനേകം പുരാതന അവശിഷ്ടങ്ങൾ മണ്ണിനടിയിൽ മറഞ്ഞുപോയി.',
+      '1995-ന് മുമ്പ് പഴമക്കാരുടെ അറിവനുസരിച്ച് ശ്രീകോവിലിൽ ശ്രീധർമ്മശാസ്താവിന്റെ പ്രതിഷ്ഠയും, നിരൃതിമൂലയിൽ ഗണപതി പ്രതിഷ്ഠയും, വായുമൂലയിൽ മേരു രൂപത്തിലുള്ള യോഗീശ്വരഗുരു പ്രതിഷ്ഠയും, ഇന്നത്തെ ഗണപതി ക്ഷേത്രത്തിന്റെ ഭാഗത്ത് നാഗപ്രതിഷ്ഠയും നിലനിന്നിരുന്നു. കൂടാതെ ശ്രീകോവിലിന് മുൻവശത്ത് ഓടുമേഞ്ഞ ഭജനമണ്ഡപവും മണിക്കിണറും മാത്രമാണ് അവശേഷിച്ചിരുന്നത്.',
+    ],
+  },
+  {
+    id: 'revival',
+    title: 'പുനരുജ്ജീവനത്തിന്റെ തുടക്കം',
+    icon: Shield,
+    paragraphs: [
+      '1995-ൽ ക്ഷേത്രത്തിന് മുൻവശത്തെ മണ്ണ് നീക്കം ചെയ്തപ്പോൾ മണ്ണിനടിയിൽ മറഞ്ഞുകിടന്നിരുന്ന ബലിക്കല്ല് കണ്ടെത്തിയത് ക്ഷേത്രത്തിന്റെ പുനരുജ്ജീവനത്തിന് വഴിത്തിരിവായി.',
+      'തുടർന്ന് ദേവപ്രശ്നം നടത്തുകയും, മഹാക്ഷേത്രത്തിന്റെ പൂർവപ്രതാപവും ദിവ്യചൈതന്യവും വീണ്ടെടുക്കുക എന്ന ലക്ഷ്യത്തോടെ 1997-ൽ ഒരു ട്രസ്റ്റ് രൂപീകരിക്കുകയും ചെയ്തു.',
+      'നാട്ടുകാരുടെയും ഭക്തജനങ്ങളുടെയും ആത്മാർത്ഥ സഹകരണത്തോടെ ക്ഷേത്രപരിസരം ശുചീകരിച്ചപ്പോൾ സപ്തമാതൃക്കല്ലുകൾ, ചെറുബലിക്കല്ലുകൾ തുടങ്ങി പുരാതന മഹാക്ഷേത്രത്തിന്റെ അനേകം അവശിഷ്ടങ്ങൾ കണ്ടെത്തുകയുണ്ടായി. ക്ഷേത്രത്തിന്റെ മഹത്തായ ചരിത്രപൈതൃകത്തിന് ഇവ ശക്തമായ തെളിവുകളായി മാറി.',
+    ],
+  },
+  {
+    id: 'renaissance',
+    title: 'പുനരുദ്ധാരണത്തിന്റെ നവയുഗം',
+    icon: Sparkles,
+    paragraphs: [
+      'തുടർന്നുള്ള വർഷങ്ങളിൽ തിടപ്പള്ളി, നമസ്കാരമണ്ഡപം, അർഥമണ്ഡപം, ഉപദേവതാക്ഷേത്രങ്ങൾ, അകമതിൽ, ചുറ്റുമതിൽ തുടങ്ങി നിരവധി നിർമ്മിതികൾ ഘട്ടംഘട്ടമായി പൂർത്തീകരിക്കപ്പെട്ടു.',
+      'നൂറ്റാണ്ടുകൾക്ക് ശേഷം 2012-ൽ ശ്രീധർമ്മശാസ്താവിന്റെ അഷ്ടബന്ധ മഹാകലശം ഭക്തിസാന്ദ്രമായി നിർവഹിക്കപ്പെടുകയും, ക്ഷേത്രം തന്റെ പൂർവചൈതന്യവും മഹത്വവും വീണ്ടും വീണ്ടെടുക്കുകയും ചെയ്തു.',
+      'എന്നിരുന്നാലും നാലമ്പലം, വലിയമ്പലം, ബലിക്കൽമണ്ഡപം, ക്ഷേത്രക്കുളം തുടങ്ങിയ മഹത്തായ പുനരുദ്ധാരണ പ്രവർത്തനങ്ങൾ ഇനിയും പൂർത്തീകരിക്കപ്പെടേണ്ടവയാണ്.',
+    ],
+  },
+  {
+    id: 'today',
+    title: 'ഇന്നത്തെ നല്ലായണി',
+    icon: Heart,
+    paragraphs: [
+      'ഇന്ന് നല്ലായണി ശ്രീധർമ്മശാസ്താ ക്ഷേത്രം ഒരു ആരാധനാലയം മാത്രമല്ല; വിശ്വാസത്തിന്റെയും പാരമ്പര്യത്തിന്റെയും ആത്മീയതയുടെയും സംസ്കാരത്തിന്റെയും ജീവിക്കുന്ന സാക്ഷ്യമാണ്.',
+      'അനേകം ഭക്തരുടെ പ്രാർത്ഥനകൾക്ക് ആശ്വാസവും രോഗദുരിതങ്ങൾക്ക് ശാന്തിയും ജീവിതത്തിന് പ്രത്യാശയും പകരുന്ന ഈ ദിവ്യക്ഷേത്രം, വരും തലമുറകൾക്കും ആത്മീയപ്രകാശവും സാംസ്കാരിക പൈതൃകവും പകരുന്ന വിശുദ്ധ തീർത്ഥാടനകേന്ദ്രമായി യുഗയുഗാന്തരം നിലനിൽക്കട്ടെ എന്നതാണ് ഏവരുടെയും പ്രാർത്ഥന.',
+    ],
+  },
+];
 
 export default function GrandChronicle() {
   return (
-    <section id="grand-history" className="relative py-20 sm:py-28 lg:py-32 bg-[#FAF7F0] text-[#4A332B] paper-texture font-malayalam">
+    <section id="grand-history" className="relative py-20 sm:py-28 bg-[#FAF7F0] text-[#4A332B] paper-texture font-malayalam">
       <div className="max-w-4xl 2xl:max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
-          <div className="inline-flex items-center gap-2 bg-[#6B1F1F] text-[#F5C255] px-3.5 sm:px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-serif font-bold uppercase tracking-widest mb-3 border border-[#D8A43A]">
+        <div className="text-center max-w-3xl mx-auto mb-12">
+          <div className="inline-flex items-center gap-2 bg-[#6B1F1F] text-[#F5C255] px-4 py-1.5 rounded-full text-xs font-bold tracking-wider mb-3 border border-[#D8A43A]">
             <BookOpen className="w-3.5 h-3.5 text-[#F5C255]" />
-            ക്ഷേത്ര ഐതിഹ്യവും ചരിത്രവും
+            ചരിത്രം • ഐതിഹ്യം • മഹിമ • പുനരുദ്ധാരണം
           </div>
-          <h2 className="text-3xl sm:text-5xl font-bold font-serif text-[#6B1F1F] tracking-tight">
-            നൂറ്റാണ്ടുകളുടെ പുണ്യചരിത്രം
+          <h2 className="text-3xl sm:text-5xl font-bold text-[#6B1F1F] tracking-tight">
+            നല്ലായണി ശ്രീ ധർമ്മശാസ്താ ക്ഷേത്രം
           </h2>
-          <p className="mt-3 sm:mt-4 font-serif text-sm sm:text-base lg:text-lg text-[#4A332B]/80 leading-relaxed">
-            നല്ലായണി ശ്രീ ധർമ്മശാസ്താ ക്ഷേത്രത്തിന്റെ പവിത്രമായ ഉത്ഭവവും ആത്മീയ പാരമ്പര്യവും.
-          </p>
-          <div className="w-24 h-px bg-[#D8A43A] mx-auto mt-5 sm:mt-6" />
+          <div className="w-24 h-px bg-[#D8A43A] mx-auto mt-5" />
         </div>
 
-        {/* Editorial Paragraph Reading Sanctuary */}
+        {/* Editorial Chronicle Container */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="editorial-frame bg-[#FFFDF7] rounded-3xl p-6 sm:p-12 lg:p-16 shadow-2xl border-2 sm:border-4 border-[#D8A43A]/40 relative overflow-hidden space-y-8"
+          viewport={{ once: true, amount: 0.08 }}
+          transition={{ duration: 0.5 }}
+          className="editorial-frame bg-[#FFFDF7] rounded-3xl p-6 sm:p-10 lg:p-14 shadow-2xl border-2 sm:border-4 border-[#D8A43A]/40 relative overflow-hidden space-y-8"
         >
-          {/* Subtle Background Watermark */}
-          <div className="absolute -top-10 -right-10 text-[14rem] text-[#D8A43A]/5 font-serif pointer-events-none select-none">
+          {/* Subtle Watermark */}
+          <div className="absolute -top-10 -right-10 text-[14rem] text-[#D8A43A]/5 pointer-events-none select-none">
             ॐ
           </div>
 
-          {/* Paragraph 1: Ancient Legend */}
-          <div className="relative z-10">
-            <h3 className="text-xl sm:text-2xl font-bold font-serif text-[#6B1F1F] mb-3 flex items-center gap-2">
-              <Flame className="w-5 h-5 text-[#B87418] shrink-0" />
-              <span>പവിത്രമായ തപോഭൂമിയുടെ ഉത്ഭവം</span>
-            </h3>
-            <p className="font-serif text-base sm:text-lg text-[#4A332B]/90 leading-[2] sm:leading-[2.2] text-justify">
-              നൂറ്റാണ്ടുകൾക്ക് മുൻപ് പശ്ചിമഘട്ട മലനിരകളുടെ താഴ്‌വരയിൽ നിബിഡമായ വനങ്ങളാൽ ചുറ്റപ്പെട്ട ഒരു പുണ്യഭൂമിയായിരുന്നു നല്ലായണി. കഠിനമായ വ്രതാനുഷ്ഠാനങ്ങളോടെ ഋഷീശ്വരന്മാരും സിദ്ധന്മാരും ധർമ്മശാസ്താവിന്റെ സാന്നിധ്യം തേടി ഇവിടെ ഘോരതപസ്സ് അനുഷ്ഠിച്ചിരുന്നതായി പഴമക്കാർ സാക്ഷ്യപ്പെടുത്തുന്നു. കാനനവാസിയായ അയ്യപ്പന്റെ ദിവ്യചൈതന്യം ഈ ഭൂമിയിൽ സ്വയംഭൂവായി കുടികൊള്ളുന്നുവെന്ന തിരിച്ചറിവാണ് ക്ഷേത്ര നിർമ്മിതിക്ക് തുടക്കം കുറിച്ചത്.
+          {/* Sacred Mahavaidya Sloka Callout */}
+          <div className="relative z-10 bg-gradient-to-br from-[#6B1F1F] to-[#4A1414] text-[#FAF7F0] rounded-2xl p-6 sm:p-8 border border-[#F5C255]/50 shadow-lg text-center">
+            <p className="text-base sm:text-xl font-bold text-[#FFE899] leading-relaxed">
+              "യസ്യ ധന്വന്തരിർ മാതാ പിതാ രുദ്രോ ഭിഷക്തമഃ ।<br className="hidden sm:inline" /> തം ശാസ്താരമഹം വന്ദേ മഹാവൈദ്യം ദയാനിധിം ॥"
+            </p>
+            <p className="mt-3 text-xs sm:text-sm text-[#FAF7F0]/90 leading-relaxed max-w-2xl mx-auto">
+              രോഗദുരിതങ്ങളിൽ നിന്നും ജീവിതക്ലേശങ്ങളിൽ നിന്നും മോചനം തേടി ഭക്തജനങ്ങൾ അഭയം പ്രാപിക്കുന്ന ധന്വന്തരീമൂർത്തിയുടെയും വൈദ്യനാഥനായ ഭഗവാൻ രുദ്രന്റെയും പുത്രനായ മഹാവൈദ്യൻ ശ്രീധർമ്മശാസ്താവിനെ ഭക്തിപൂർവ്വം വണങ്ങുന്നു.
             </p>
           </div>
 
-          {/* Paragraph 2: Deity & Mother Goddess */}
-          <div className="relative z-10 pt-4 border-t border-[#D8A43A]/25">
-            <h3 className="text-xl sm:text-2xl font-bold font-serif text-[#6B1F1F] mb-3 flex items-center gap-2">
-              <Shield className="w-5 h-5 text-[#B87418] shrink-0" />
-              <span>നല്ലായണി അമ്മയുടെയും ശാസ്താവിന്റെയും അനുഗ്രഹ സങ്കേതം</span>
-            </h3>
-            <p className="font-serif text-base sm:text-lg text-[#4A332B]/90 leading-[2] sm:leading-[2.2] text-justify">
-              രാജഭരണകാലത്ത് നാട്ടുപ്രമാണികളുടെയും ഭക്തജനങ്ങളുടെയും നേതൃത്വത്തിൽ ശാസ്താവിന് ഉചിതമായ ശ്രീകോവിൽ പണികഴിപ്പിച്ചു. അതോടൊപ്പം സർവ്വ ദുരിതങ്ങളും അകറ്റി നാടിന് സംരക്ഷണം നൽകുന്ന മാതൃഭാവത്തിൽ നല്ലായണി ഭഗവതിയുടെ പ്രതിഷ്ഠയും സ്ഥാപിതമായി. ശാസ്താവിന്റെ കനിവും ഭഗവതിയുടെ മാതൃവാത്സല്യവും ഒത്തുചേരുന്ന ഈ പുണ്യസങ്കേതം ഭക്തർക്ക് സർവ്വാഭീഷ്ടവരദായകമായി മാറി.
-            </p>
+          {/* Authentic History Chapters */}
+          <div className="relative z-10 divide-y divide-[#D8A43A]/25">
+            {HISTORY_CHAPTERS.map((chapter, idx) => {
+              const Icon = chapter.icon;
+              return (
+                <div
+                  key={chapter.id}
+                  className={idx === 0 ? 'pb-7' : 'py-7'}
+                >
+                  <h3 className="text-xl sm:text-2xl font-bold text-[#6B1F1F] mb-3.5 flex items-center gap-2.5">
+                    <span className="w-8 h-8 rounded-full bg-[#FAF7F0] border border-[#D8A43A]/50 flex items-center justify-center shrink-0">
+                      <Icon className="w-4 h-4 text-[#B87418]" />
+                    </span>
+                    <span>{chapter.title}</span>
+                  </h3>
+                  <div className="space-y-3.5">
+                    {chapter.paragraphs.map((p, pIdx) => (
+                      <p
+                        key={pIdx}
+                        className="text-sm sm:text-base text-[#4A332B]/90 leading-[1.9] text-justify"
+                      >
+                        {p}
+                      </p>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
           </div>
 
-          {/* Paragraph 3: Revival & Modern Era */}
-          <div className="relative z-10 pt-4 border-t border-[#D8A43A]/25">
-            <h3 className="text-xl sm:text-2xl font-bold font-serif text-[#6B1F1F] mb-3 flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-[#B87418] shrink-0" />
-              <span>പുനരുത്ഥാനവും ഇന്നത്തെ പുണ്യസന്നിധിയും</span>
-            </h3>
-            <p className="font-serif text-base sm:text-lg text-[#4A332B]/90 leading-[2] sm:leading-[2.2] text-justify">
-              കാലത്തിന്റെ ഒഴുക്കിൽ ഒരു ഘട്ടത്തിൽ ക്ഷേത്രം കാടുകയറി ജീർണ്ണാവസ്ഥയിലായെങ്കിലും, നാട്ടുകൂട്ടായ്മയും തന്ത്രിമുഖ്യരും ചേർന്ന് നടത്തിയ ദേവപ്രശ്ന വിധിപ്രകാരം ക്ഷേത്രം പൂർണ്ണ തേജസ്സോടെ പുനർനിർമ്മിക്കുകയുണ്ടായി. പരമ്പരാഗത കേരളീയ വാസ്തുവിദ്യയിൽ ചെമ്പ് മേഞ്ഞ ശ്രീകോവിലും, ദീപസ്തംഭവും, നമസ്കാര മണ്ഡപവും പുനർനിർമ്മിച്ച് നിത്യനിദാന പൂജകളും ഉത്സവങ്ങളും പുനരാരംഭിച്ചു. ഇന്ന് മധ്യതിരുവിതാംകൂറിലെ പ്രമുഖ അയ്യപ്പ സങ്കേതങ്ങളിൽ ഒന്നായി ഭക്തിസാന്ദ്രമായി ഈ ക്ഷേത്രം നിലകൊള്ളുന്നു.
-            </p>
-          </div>
-
-          {/* Devotional Callout Banner */}
-          <div className="relative z-10 bg-[#6B1F1F] text-[#FAF7F0] rounded-2xl p-5 sm:p-8 border border-[#F5C255]/50 shadow-xl text-center">
-            <p className="font-serif text-sm sm:text-base italic leading-relaxed text-[#FAF7F0]/95">
-              "ജാതിമത ഭേദമന്യേ സർവ്വ ജീവജാലങ്ങൾക്കും അഭയമേകുന്ന പരമകാരുണികനായ നല്ലായണി ശാസ്താവിന്റെ തിരുസന്നിധിയിലേക്ക് എല്ലാ ഭക്തജനങ്ങളെയും സാദരം സ്വാഗതം ചെയ്യുന്നു."
-            </p>
-            <div className="mt-3 text-xs sm:text-sm font-serif text-[#F5C255] font-bold tracking-widest uppercase">
+          {/* Closing Devotional Banner */}
+          <div className="relative z-10 bg-[#6B1F1F] text-[#FAF7F0] rounded-2xl p-5 sm:p-7 border border-[#F5C255]/50 shadow-xl text-center">
+            <div className="text-xs sm:text-sm text-[#F5C255] font-bold tracking-widest uppercase">
               സ്വാമിയേ ശരണം അയ്യപ്പാ
             </div>
           </div>
