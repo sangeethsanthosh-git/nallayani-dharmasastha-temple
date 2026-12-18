@@ -1,3 +1,4 @@
+import { animateHero } from './animateHero';
 import React, { useEffect, useRef, useState } from 'react';
 import { useGrandCelestial } from '../context/GrandCelestialContext';
 import lotusPetal from '../../assets/lotus-petal.svg';
@@ -80,32 +81,6 @@ function RealisticFirefliesCanvas() {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let animId = null;
-    let isVisible = true;
-    let lastFrameMs = 0;
-    const resize = () => {
-      const parent = canvas.parentElement;
-      if (!parent) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      canvas.width = parent.clientWidth * dpr;
-      canvas.height = parent.clientHeight * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-    resize();
-    window.addEventListener('resize', resize);
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        isVisible = entry.isIntersecting;
-        if (isVisible && animId === null) {
-          lastTime = performance.now();
-          animId = requestAnimationFrame(render);
-        }
-      },
-      { threshold: 0.01 }
-    );
-    observer.observe(canvas);
-
     // 24 realistic forest fireflies with true hover-dart-drift insect physics & dark intervals
     const fireflies = Array.from({ length: 24 }, () => ({
       x: Math.random(),
@@ -121,25 +96,12 @@ function RealisticFirefliesCanvas() {
     }));
 
     let lastTime = performance.now();
-    const render = (now) => {
-      if (!isVisible || document.hidden) {
-        animId = null;
-        return;
-      }
-      if (now - lastFrameMs < 32) {
-        animId = requestAnimationFrame(render);
-        return;
-      }
-      lastFrameMs = now;
-      const parent = canvas.parentElement;
-      if (!parent) return;
-      const w = parent.clientWidth;
-      const h = parent.clientHeight;
+    const render = (w, h, now) => {
       const dt = Math.min(0.05, (now - lastTime) * 0.001);
       lastTime = now;
       const tSec = now * 0.001;
 
-      ctx.clearRect(0, 0, w, h);
+      ctx.clearRect(0, 0, w, h * .65);
 
       for (let i = 0; i < fireflies.length; i++) {
         const f = fireflies[i];
@@ -191,7 +153,7 @@ function RealisticFirefliesCanvas() {
         const glow = Math.max(0.14, intensity);
 
         const px = f.x * w;
-        const py = f.y * h;
+        const py = (f.y - .35) * h;
         const auraR = f.size * (5 + glow * 11);
 
         const aura = ctx.createRadialGradient(px, py, 0, px, py, auraR);
@@ -212,18 +174,11 @@ function RealisticFirefliesCanvas() {
         ctx.fill();
       }
 
-      animId = requestAnimationFrame(render);
     };
-
-    animId = requestAnimationFrame(render);
-    return () => {
-      if (animId !== null) cancelAnimationFrame(animId);
-      observer.disconnect();
-      window.removeEventListener('resize', resize);
-    };
+    return animateHero(canvas, render).dispose;
   }, []);
 
-  return <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 w-full h-full pointer-events-none" />;
+  return <canvas ref={canvasRef} aria-hidden="true" className="absolute bottom-0 left-0 w-full h-[65%] pointer-events-none" />;
 }
 
 export default function GrandLivingAtmosphere() {

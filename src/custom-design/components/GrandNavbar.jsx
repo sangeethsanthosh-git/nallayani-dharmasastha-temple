@@ -52,7 +52,7 @@ export default function GrandNavbar() {
           : 'bg-gradient-to-b from-black/90 via-black/50 to-transparent py-3 sm:py-4'
       }`}
     >
-      <div className="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+      <div className="w-full max-w-[107.5rem] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
         
         {/* Brand Crest */}
         <a href="#grand-home" className="flex min-w-0 items-center gap-2 sm:gap-2.5 group outline-none shrink">
@@ -66,14 +66,14 @@ export default function GrandNavbar() {
               നല്ലായണി ശ്രീ <br className="sm:hidden" />
               ധർമ്മശാസ്താ ക്ഷേത്രം
             </span>
-            <span className="hidden font-serif text-[11px] text-[#D8A43A] opacity-90 2xl:block leading-tight whitespace-nowrap">
+            <span className="hidden font-serif text-[0.6875rem] text-[#D8A43A] opacity-90 2xl:block leading-tight whitespace-nowrap">
               {GRAND_TEMPLE_INFO.subtitleMl}
             </span>
           </div>
         </a>
 
         {/* Desktop Navigation Links */}
-        <nav className="hidden flex-1 items-center justify-center gap-3.5 xl:flex 2xl:gap-5" aria-label="Primary Navigation">
+        <nav className="hidden flex-1 items-center justify-center gap-3.5 min-[1360px]:flex 2xl:gap-5" aria-label="Primary Navigation">
           {NAV_ITEMS.map((item) => {
             const isActive = activeSection === item.href.slice(1);
             return (
@@ -113,16 +113,16 @@ export default function GrandNavbar() {
           {/* Direct QR Donation Button */}
           <a
             href="#grand-donation"
-            className="inline-flex items-center gap-1.5 bg-gradient-to-r from-[#D8A43A] to-[#B87418] text-[#24120C] font-serif font-bold text-xs px-3.5 py-1.5 rounded-full shadow-md transition-transform hover:scale-105 active:scale-95 shrink-0 whitespace-nowrap"
+            className="inline-flex items-center justify-center max-[419px]:size-11 max-[419px]:px-0 gap-1.5 bg-gradient-to-r from-[#D8A43A] to-[#B87418] text-[#24120C] font-serif font-bold text-xs px-3.5 py-1.5 rounded-full shadow-md transition-transform hover:scale-105 active:scale-95 shrink-0 whitespace-nowrap"
           >
             <QrCode className="w-3.5 h-3.5" />
-            <span>സംഭാവന QR</span>
+            <span className="max-[419px]:sr-only">സംഭാവന QR</span>
           </a>
 
           {/* Mobile Hamburger Toggle */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="xl:hidden p-2 rounded-full bg-[#3D1414]/80 border border-[#D8A43A]/40 text-[#F5C255] transition-colors"
+            className="min-[1360px]:hidden p-2 rounded-full bg-[#3D1414]/80 border border-[#D8A43A]/40 text-[#F5C255] transition-colors"
             aria-label="Toggle navigation menu"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -138,7 +138,7 @@ export default function GrandNavbar() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="xl:hidden bg-[#1E0E08]/98 border-b border-[#D8A43A]/40 backdrop-blur-2xl px-6 py-5 overflow-hidden shadow-2xl max-h-[85vh] overflow-y-auto"
+            className="min-[1360px]:hidden bg-[#1E0E08]/98 border-b border-[#D8A43A]/40 backdrop-blur-2xl px-6 py-5 overflow-hidden shadow-2xl max-h-[calc(100dvh-6rem)] overflow-y-auto"
           >
             <div className="flex flex-col gap-1.5">
               {NAV_ITEMS.map((item) => (

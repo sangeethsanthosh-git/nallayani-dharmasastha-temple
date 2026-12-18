@@ -62,7 +62,7 @@ export default function GrandVazhipaduPage({ onBack }) {
               <p className="text-xs font-bold text-[#F5C255] leading-tight">
                 {GRAND_TEMPLE_INFO.nameMl}
               </p>
-              <p className="text-[11px] text-[#FAF7F0]/75 leading-tight">
+              <p className="text-[0.6875rem] text-[#FAF7F0]/75 leading-tight">
                 സമ്പൂർണ്ണ വഴിപാട് നിരക്ക് പട്ടിക
               </p>
             </div>
@@ -140,7 +140,7 @@ export default function GrandVazhipaduPage({ onBack }) {
                       <h2 className="text-base sm:text-lg font-bold text-[#6B1F1F] group-hover:text-[#B87418] transition-colors">
                         {item.nameMl}
                       </h2>
-                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#B87418] bg-[#FAF7F0] px-2.5 py-0.5 rounded-full border border-[#D8A43A]/30">
+                      <span className="inline-flex items-center gap-1 text-[0.6875rem] font-medium text-[#B87418] bg-[#FAF7F0] px-2.5 py-0.5 rounded-full border border-[#D8A43A]/30">
                         <Clock className="w-3 h-3" />
                         {item.time}
                       </span>
@@ -181,7 +181,7 @@ export default function GrandVazhipaduPage({ onBack }) {
       {/* Booking Modal */}
       <AnimatePresence>
         {selectedOffering && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md">
+          <div className="fixed inset-0 z-50 flex overflow-y-auto items-start [&>*]:my-auto justify-center p-4 bg-black/70 backdrop-blur-md">
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 15 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}

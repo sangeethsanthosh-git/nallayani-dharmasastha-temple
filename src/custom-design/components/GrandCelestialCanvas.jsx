@@ -1,3 +1,5 @@
+import { animateHero } from './animateHero';
+import moonPhoto from '../../assets/full-moon.jpg';
 import React, { useEffect, useRef } from 'react';
 import { useGrandCelestial } from '../context/GrandCelestialContext';
 import { GRAND_TEMPLE_INFO } from '../data/grandTempleData';
@@ -58,103 +60,88 @@ function getSkyPalette(altDeg, isMorning) {
   };
 }
 
-// Pre-render a realistic 3D-shaded lunar texture (maria, craters, limb darkening) once
-function createLunarTextureCanvas(size = 256) {
-  const c = document.createElement('canvas');
-  c.width = size;
-  c.height = size;
-  const g = c.getContext('2d');
-  if (!g) return c;
+// In the stacked layout the heading is centred, so frame the sky above it.
+function skyY(body, w, h) {
+  if (w >= 1024 && w / h <= .75) return h * (.092 + (body.top - 16) * .001);
+  if (w >= 1024) return h * body.top / 100;
+  return 102 + (body.top - 16) * .85;
+}
 
-  const cx = size / 2;
-  const cy = size / 2;
-  const r = size * 0.48;
+function drawSun(ctx, sun, w, h) {
+  if (!sun.aboveHorizon) return;
+  const x = w * sun.left / 100;
+  const y = skyY(sun, w, h);
+  const low = clamp(1 - sun.altitudeDeg / 20, 0, 1);
+  const r = clamp(Math.min(w,h) * .041, 20, 220) * (1 + .14 * low);
+  ctx.save();
+  ctx.translate(x, y);
+  const halo = ctx.createRadialGradient(0,0,r * .88,0,0,r * 7);
+  halo.addColorStop(0, 'rgba(255,250,214,.96)');
+  halo.addColorStop(.045, 'rgba(255,232,166,.68)');
+  halo.addColorStop(.19, 'rgba(255,219,141,.34)');
+  halo.addColorStop(.52, 'rgba(255,203,121,.13)');
+  halo.addColorStop(1, 'rgba(255,188,106,0)');
+  ctx.fillStyle = halo;
+  ctx.fillRect(-7*r,-7*r,14*r,14*r);
 
-  g.save();
-  g.beginPath();
-  g.arc(cx, cy, r, 0, Math.PI * 2);
-  g.clip();
+  // Atmospheric compression and warmer colour near the horizon.
+  ctx.scale(1, 1 - .07 * low);
+  const disc = ctx.createRadialGradient(0,0,0,0,0,r);
+  disc.addColorStop(0, lerpColor([255,255,255],[255,247,194],low));
+  disc.addColorStop(.78, lerpColor([255,255,249],[255,216,109],low));
+  disc.addColorStop(1, lerpColor([255,247,212],[255,148,61],low));
+  ctx.fillStyle = disc;
+  ctx.beginPath();
+  ctx.arc(0,0,r,0,2*Math.PI);
+  ctx.fill();
+  ctx.restore();
+}
 
-  // Base highland regolith with 3D spherical shading
-  const baseGrad = g.createRadialGradient(cx - r * 0.18, cy - r * 0.18, r * 0.08, cx, cy, r);
-  baseGrad.addColorStop(0, '#F7F8FA');
-  baseGrad.addColorStop(0.55, '#E2E6EE');
-  baseGrad.addColorStop(0.85, '#BDC5D4');
-  baseGrad.addColorStop(1, '#8D98AB');
-  g.fillStyle = baseGrad;
-  g.fillRect(0, 0, size, size);
+function moonRadius(moon, w, h) {
+  return clamp(Math.min(w,h) * .046, 23, 230) * 384400 / moon.distance;
+}
 
-  // Lunar Maria (dark basaltic plains)
-  const maria = [
-    { x: 0.36, y: 0.36, rx: 0.22, ry: 0.16, rot: -0.3, a: 0.22 },
-    { x: 0.56, y: 0.34, rx: 0.17, ry: 0.14, rot: 0.2, a: 0.20 },
-    { x: 0.64, y: 0.48, rx: 0.15, ry: 0.13, rot: 0.4, a: 0.19 },
-    { x: 0.30, y: 0.54, rx: 0.18, ry: 0.21, rot: 0.15, a: 0.21 },
-    { x: 0.48, y: 0.52, rx: 0.14, ry: 0.11, rot: -0.2, a: 0.16 },
-    { x: 0.72, y: 0.62, rx: 0.10, ry: 0.09, rot: 0.1, a: 0.18 },
-  ];
-  for (const m of maria) {
-    g.save();
-    g.translate(size * m.x, size * m.y);
-    g.rotate(m.rot);
-    const mg = g.createRadialGradient(0, 0, 2, 0, 0, size * m.rx);
-    mg.addColorStop(0, `rgba(92, 102, 122, ${m.a})`);
-    mg.addColorStop(0.65, `rgba(105, 115, 134, ${m.a * 0.65})`);
-    mg.addColorStop(1, 'rgba(105, 115, 134, 0)');
-    g.fillStyle = mg;
-    g.scale(1, m.ry / m.rx);
-    g.beginPath();
-    g.arc(0, 0, size * m.rx, 0, Math.PI * 2);
-    g.fill();
-    g.restore();
+function drawMoon(ctx, moon, photo, w, h) {
+  if (!moon.visible || !photo.naturalWidth || moon.fraction < .005) return;
+  const r = moonRadius(moon, w, h);
+  const light = Math.sqrt(moon.fraction);
+  ctx.save();
+  ctx.translate(w * moon.left / 100, skyY(moon, w, h));
+  const glow = ctx.createRadialGradient(0,0,r*.9,0,0,r*4.8);
+  glow.addColorStop(0, 'rgba(215,232,255,.48)');
+  glow.addColorStop(.15, 'rgba(163,200,255,.19)');
+  glow.addColorStop(1, 'rgba(115,169,255,0)');
+  ctx.globalAlpha = light;
+  ctx.fillStyle = glow;
+  ctx.fillRect(-5*r,-5*r,10*r,10*r);
+  ctx.beginPath();
+  ctx.arc(0,0,r,0,Math.PI*2);
+  ctx.clip();
+  // NASA SVS full moon (https://svs.gsfc.nasa.gov/5187/), excluding its black margin.
+  const half = r * 1.18;
+  function surface() {
+    ctx.save();
+    ctx.rotate(moon.parallacticAngle * DEG2RAD);
+    ctx.drawImage(photo,-half,-half,half*2,half*2);
+    ctx.restore();
   }
-
-  // Subtle craters with bright rims & soft interior shadows
-  const craters = [
-    { x: 0.44, y: 0.72, r: 0.055, ejecta: true },
-    { x: 0.28, y: 0.42, r: 0.042, ejecta: true },
-    { x: 0.62, y: 0.28, r: 0.036, ejecta: false },
-    { x: 0.55, y: 0.64, r: 0.032, ejecta: false },
-    { x: 0.39, y: 0.27, r: 0.028, ejecta: false },
-    { x: 0.70, y: 0.44, r: 0.026, ejecta: false },
-    { x: 0.35, y: 0.65, r: 0.024, ejecta: false },
-    { x: 0.50, y: 0.43, r: 0.022, ejecta: false },
-  ];
-  for (const cr of craters) {
-    const x = size * cr.x;
-    const y = size * cr.y;
-    const crR = size * cr.r;
-
-    if (cr.ejecta) {
-      const ej = g.createRadialGradient(x, y, crR * 0.8, x, y, crR * 2.6);
-      ej.addColorStop(0, 'rgba(255, 255, 255, 0.22)');
-      ej.addColorStop(1, 'rgba(255, 255, 255, 0)');
-      g.fillStyle = ej;
-      g.beginPath();
-      g.arc(x, y, crR * 2.6, 0, Math.PI * 2);
-      g.fill();
-    }
-
-    const cg = g.createRadialGradient(x - crR * 0.25, y - crR * 0.25, crR * 0.1, x, y, crR);
-    cg.addColorStop(0, 'rgba(110, 118, 136, 0.28)');
-    cg.addColorStop(0.78, 'rgba(140, 148, 166, 0.12)');
-    cg.addColorStop(0.95, 'rgba(250, 252, 255, 0.22)');
-    cg.addColorStop(1, 'rgba(250, 252, 255, 0)');
-    g.fillStyle = cg;
-    g.beginPath();
-    g.arc(x, y, crR, 0, Math.PI * 2);
-    g.fill();
-  }
-
-  // Final spherical limb darkening
-  const limb = g.createRadialGradient(cx, cy, r * 0.62, cx, cy, r);
-  limb.addColorStop(0, 'rgba(0, 0, 0, 0)');
-  limb.addColorStop(1, 'rgba(12, 20, 38, 0.36)');
-  g.fillStyle = limb;
-  g.fillRect(0, 0, size, size);
-
-  g.restore();
-  return c;
+  // Faint earthshine on the dark hemisphere.
+  ctx.globalAlpha = .12;
+  surface();
+  const tilt = (moon.parallacticAngle - moon.angle - 90) * DEG2RAD;
+  const k = 1 - 2 * moon.fraction;
+  ctx.rotate(tilt);
+  ctx.beginPath();
+  ctx.arc(0,0,r,-Math.PI/2,Math.PI/2);
+  ctx.ellipse(0,0,Math.abs(k)*r,r,0,Math.PI/2,-Math.PI/2,k > 0);
+  ctx.clip();
+  ctx.rotate(-tilt);
+  ctx.globalAlpha = 1;
+  surface();
+  ctx.globalAlpha = clamp(1 - moon.altitudeDeg / 15,0,1) * .32;
+  ctx.fillStyle = '#ffba6a';
+  ctx.fillRect(-r,-r,r*2,r*2);
+  ctx.restore();
 }
 
 // Pre-seeded realistic bird flocks (loose echelon + mid-distance pair)
@@ -355,94 +342,65 @@ const STARS = Array.from({ length: 120 }, (_, i) => {
 
 export default function GrandCelestialCanvas() {
   const canvasRef = useRef(null);
-  const moonTexRef = useRef(null);
+  const skyRef = useRef(null);
+  const animation = useRef(null);
   const { effectiveDate, sun, moon, sky } = useGrandCelestial();
-  const stateRef = useRef({ effectiveDate, sun, moon, sky });
+  const stateRef = useRef(null);
 
   useEffect(() => {
     stateRef.current = { effectiveDate, sun, moon, sky };
+    animation.current?.update();
   }, [effectiveDate, sun, moon, sky]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
     const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    const base = skyRef.current.getContext('2d');
+    if (!ctx || !base) return;
+    const photo = new Image();
+    let previous, positions;
 
-    if (!moonTexRef.current) {
-      moonTexRef.current = createLunarTextureCanvas(256);
-    }
 
-    let animId = null;
-    let isVisible = true;
-    let lastFrameMs = 0;
-
-    const resize = () => {
-      const parent = canvas.parentElement;
-      if (!parent) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      canvas.width = parent.clientWidth * dpr;
-      canvas.height = parent.clientHeight * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-
-    resize();
-    window.addEventListener('resize', resize);
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        isVisible = entry.isIntersecting;
-        if (isVisible && animId === null) {
-          animId = requestAnimationFrame(render);
-        }
-      },
-      { threshold: 0.01 }
-    );
-    observer.observe(canvas);
-
-    const render = (nowMs) => {
-      if (!isVisible || document.hidden) {
-        animId = null;
-        return;
-      }
-      if (nowMs - lastFrameMs < 32) {
-        animId = requestAnimationFrame(render);
-        return;
-      }
-      lastFrameMs = nowMs;
-      const parent = canvas.parentElement;
-      if (!parent) return;
-      const w = parent.clientWidth;
-      const h = parent.clientHeight;
-      const tSec = nowMs * 0.001;
+    function render(w, h, nowMs, resized) {
       const { effectiveDate: effDate, sun: s, moon: m, sky: sk } = stateRef.current;
+      const tSec = nowMs * .001;
+      // Redraw the large gradients and lunar surface only on a sky or size change.
+      if (previous !== stateRef.current || resized) {
+        previous = stateRef.current;
 
-      // 1. Continuous Earth Sky Gradient
-      const palette = getSkyPalette(s.altitudeDeg, sk.isMorning);
-      const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.78);
-      skyGrad.addColorStop(0, lerpColor(palette.top, palette.top, 0));
-      skyGrad.addColorStop(0.48, lerpColor(palette.mid, palette.mid, 0));
-      skyGrad.addColorStop(1, lerpColor(palette.horizon, palette.horizon, 0));
-      ctx.fillStyle = skyGrad;
-      ctx.fillRect(0, 0, w, h);
+        // 1. Continuous Earth Sky Gradient
+        const palette = getSkyPalette(s.altitudeDeg, sk.isMorning);
+        const skyGrad = base.createLinearGradient(0, 0, 0, h * 0.78);
+        skyGrad.addColorStop(0, lerpColor(palette.top, palette.top, 0));
+        skyGrad.addColorStop(0.48, lerpColor(palette.mid, palette.mid, 0));
+        skyGrad.addColorStop(1, lerpColor(palette.horizon, palette.horizon, 0));
+        base.fillStyle = skyGrad;
+        base.fillRect(0, 0, w, h);
 
-      // 2. Horizon Atmospheric Scattering (Dawn / Dusk solar glow)
-      if (s.altitudeDeg > -14 && s.altitudeDeg < 26) {
-        const sx = (s.left / 100) * w;
-        const sy = (s.top / 100) * h;
-        const scatteringStrength =
-          s.altitudeDeg < 0
-            ? Math.max(0, 1 + s.altitudeDeg / 14) * 0.55
-            : Math.max(0, 1 - s.altitudeDeg / 26) * 0.65;
+        // 2. Horizon Atmospheric Scattering (Dawn / Dusk solar glow)
+        if (s.altitudeDeg > -14 && s.altitudeDeg < 26) {
+          const sx = (s.left / 100) * w;
+          const sy = skyY(s, w, h);
+          const scatteringStrength =
+            s.altitudeDeg < 0
+              ? Math.max(0, 1 + s.altitudeDeg / 14) * 0.55
+              : Math.max(0, 1 - s.altitudeDeg / 26) * 0.65;
 
-        const scatter = ctx.createRadialGradient(sx, sy, 10, sx, sy, w * 0.55);
-        scatter.addColorStop(0, `rgba(255, 195, 100, ${scatteringStrength})`);
-        scatter.addColorStop(0.35, `rgba(245, 130, 68, ${scatteringStrength * 0.45})`);
-        scatter.addColorStop(1, 'rgba(245, 130, 68, 0)');
-        ctx.fillStyle = scatter;
-        ctx.fillRect(0, 0, w, h);
+          const scatter = base.createRadialGradient(sx, sy, 10, sx, sy, w * 0.55);
+          scatter.addColorStop(0, `rgba(255, 195, 100, ${scatteringStrength})`);
+          scatter.addColorStop(0.35, `rgba(245, 130, 68, ${scatteringStrength * 0.45})`);
+          scatter.addColorStop(1, 'rgba(245, 130, 68, 0)');
+          base.fillStyle = scatter;
+          base.fillRect(0, 0, w, h);
+        }
+
+        drawMoon(base, m, photo, w, h);
+        drawSun(base, s, w, h);
+        const lst = getLocalSiderealDeg(effDate, TEMPLE_LNG);
+        positions = CONSTELLATIONS.map(con => con.stars.map(st =>
+          projectStarToSky(st.ra, st.dec, lst, TEMPLE_LAT)));
       }
-
+      ctx.clearRect(0, 0, w, h * .65);
       // 3. Twinkling Starfield & Night Constellations
       const starBaseOpacity = sk.starsOpacity ?? 0;
       if (starBaseOpacity > 0.03) {
@@ -466,9 +424,7 @@ export default function GrandCelestialCanvas() {
 
           for (let c = 0; c < CONSTELLATIONS.length; c++) {
             const con = CONSTELLATIONS[c];
-            const projected = con.stars.map((st) =>
-              projectStarToSky(st.ra, st.dec, lstDeg, TEMPLE_LAT)
-            );
+            const projected = positions[c];
 
             for (let sIdx = 0; sIdx < con.stars.length; sIdx++) {
               const pStar = projected[sIdx];
@@ -499,127 +455,16 @@ export default function GrandCelestialCanvas() {
         }
       }
 
-      // 4. Photorealistic 3D Moon with Lunar Maria, Craters & Soft Terminator
-      if (m.visible && moonTexRef.current) {
-        const mx = (m.left / 100) * w;
-        const my = (m.top / 100) * h;
-        const moonRadius = Math.max(18, Math.min(w, h) * 0.033);
-        const moonAlpha = s.aboveHorizon ? 0.34 : 0.98;
-
-        // Atmospheric Moonlight Halo
-        if (!s.aboveHorizon) {
-          const halo = ctx.createRadialGradient(mx, my, moonRadius * 0.7, mx, my, moonRadius * 5.8);
-          halo.addColorStop(0, 'rgba(220, 236, 255, 0.34)');
-          halo.addColorStop(0.28, 'rgba(170, 205, 250, 0.14)');
-          halo.addColorStop(0.6, 'rgba(120, 165, 230, 0.05)');
-          halo.addColorStop(1, 'rgba(120, 165, 230, 0)');
-          ctx.fillStyle = halo;
-          ctx.beginPath();
-          ctx.arc(mx, my, moonRadius * 5.8, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // Draw textured moon sphere
+      // Stars are behind the lunar disc.
+      if (m.visible && sk.starsOpacity > 0) {
         ctx.save();
-        ctx.globalAlpha = moonAlpha;
+        ctx.fillStyle = '#000';
+        ctx.globalCompositeOperation = 'destination-out';
         ctx.beginPath();
-        ctx.arc(mx, my, moonRadius, 0, Math.PI * 2);
-        ctx.clip();
-
-        const drawSize = moonRadius * 2.08;
-        ctx.drawImage(
-          moonTexRef.current,
-          mx - drawSize / 2,
-          my - drawSize / 2,
-          drawSize,
-          drawSize
-        );
-
-        // Soft-feathered lunar phase shadow: lit side (+x) always faces the Sun from Earth's view
-        const p = ((m.phase % 1) + 1) % 1;
-        const isFull = Math.abs(p - 0.5) < 0.025;
-        if (!isFull) {
-          const sx = (s.left / 100) * w;
-          const sy = (s.top / 100) * h;
-          const sunDirRad = Math.atan2(sy - my, sx - mx);
-          const k = Math.cos(p * Math.PI * 2);
-
-          ctx.save();
-          ctx.translate(mx, my);
-          ctx.rotate(sunDirRad);
-          ctx.fillStyle = s.aboveHorizon ? 'rgba(60, 110, 165, 0.52)' : 'rgba(6, 12, 26, 0.84)';
-          ctx.beginPath();
-          // Shadow covers the anti-solar (-x) hemisphere; k > 0 = crescent (shadow bulges into +x), k < 0 = gibbous (shadow recedes into -x)
-          ctx.arc(0, 0, moonRadius * 1.05, Math.PI / 2, -Math.PI / 2, false);
-          ctx.ellipse(
-            0,
-            0,
-            Math.abs(k) * moonRadius * 1.02,
-            moonRadius * 1.05,
-            0,
-            -Math.PI / 2,
-            Math.PI / 2,
-            k < 0
-          );
-          ctx.closePath();
-          ctx.fill();
-          ctx.restore();
-        }
-
+        ctx.arc(w*m.left/100, skyY(m,w,h), moonRadius(m,w,h), 0, 2*Math.PI);
+        ctx.fill();
         ctx.restore();
       }
-
-      // 5. Photorealistic Sun (Altitude-aware atmospheric extinction + limb darkening + corona)
-      if (s.aboveHorizon) {
-        const sx = (s.left / 100) * w;
-        const sy = (s.top / 100) * h;
-        const sunRadius = Math.max(20, Math.min(w, h) * 0.036);
-        const lowSunFactor = clamp(1 - s.altitudeDeg / 22, 0, 1);
-
-        // Wide Mie forward-scattering aureole
-        const aureole = ctx.createRadialGradient(sx, sy, sunRadius * 0.5, sx, sy, sunRadius * 7.5);
-        aureole.addColorStop(0, `rgba(255, ${Math.round(lerp(250, 215, lowSunFactor))}, ${Math.round(lerp(225, 130, lowSunFactor))}, 0.75)`);
-        aureole.addColorStop(0.18, `rgba(255, ${Math.round(lerp(232, 180, lowSunFactor))}, ${Math.round(lerp(165, 85, lowSunFactor))}, 0.36)`);
-        aureole.addColorStop(0.5, `rgba(255, ${Math.round(lerp(195, 135, lowSunFactor))}, ${Math.round(lerp(110, 55, lowSunFactor))}, 0.11)`);
-        aureole.addColorStop(1, 'rgba(255, 160, 70, 0)');
-        ctx.fillStyle = aureole;
-        ctx.beginPath();
-        ctx.arc(sx, sy, sunRadius * 7.5, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Subtle atmospheric solar rays
-        ctx.save();
-        ctx.translate(sx, sy);
-        ctx.rotate(tSec * 0.015);
-        const rayCount = 8;
-        for (let i = 0; i < rayCount; i++) {
-          ctx.rotate((Math.PI * 2) / rayCount);
-          const rayGrad = ctx.createLinearGradient(0, 0, sunRadius * 5.2, 0);
-          rayGrad.addColorStop(0, 'rgba(255, 240, 195, 0.16)');
-          rayGrad.addColorStop(1, 'rgba(255, 240, 195, 0)');
-          ctx.fillStyle = rayGrad;
-          ctx.beginPath();
-          ctx.moveTo(0, -sunRadius * 0.22);
-          ctx.lineTo(sunRadius * 5.2, -sunRadius * 0.75);
-          ctx.lineTo(sunRadius * 5.2, sunRadius * 0.75);
-          ctx.lineTo(0, sunRadius * 0.22);
-          ctx.closePath();
-          ctx.fill();
-        }
-        ctx.restore();
-
-        // Solar disc with realistic limb darkening
-        const disc = ctx.createRadialGradient(sx, sy, 0, sx, sy, sunRadius);
-        disc.addColorStop(0, '#FFFFFF');
-        disc.addColorStop(0.55, lerpColor([255, 248, 220], [255, 222, 145], lowSunFactor));
-        disc.addColorStop(0.88, lerpColor([255, 225, 130], [255, 165, 64], lowSunFactor));
-        disc.addColorStop(1, lerpColor([250, 190, 80], [232, 108, 28], lowSunFactor));
-        ctx.fillStyle = disc;
-        ctx.beginPath();
-        ctx.arc(sx, sy, sunRadius, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
       // 5.5. Realistic Flying Birds (Daytime & Dusk over the Western Ghats)
       if (s.altitudeDeg > -3) {
         const birdFade = clamp((s.altitudeDeg + 3) / 6, 0, 1);
@@ -647,22 +492,22 @@ export default function GrandCelestialCanvas() {
         }
       }
 
-      animId = requestAnimationFrame(render);
-    };
-
-    animId = requestAnimationFrame(render);
+    }
+    const loop = animateHero(canvas, render, skyRef.current);
+    animation.current = loop;
+    photo.onload = () => { previous = null; loop.update(); };
+    photo.src = moonPhoto;
     return () => {
-      if (animId !== null) cancelAnimationFrame(animId);
-      observer.disconnect();
-      window.removeEventListener('resize', resize);
+      photo.onload = null;
+      loop.dispose();
+      animation.current = null;
     };
   }, []);
 
   return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden="true"
-      className="absolute inset-0 z-[1] w-full h-full pointer-events-none"
-    />
+    <>
+      <canvas ref={skyRef} aria-hidden="true" className="absolute inset-0 z-[1] w-full h-full pointer-events-none" />
+      <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 z-[2] w-full h-[65%] pointer-events-none" />
+    </>
   );
 }

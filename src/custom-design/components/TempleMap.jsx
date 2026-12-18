@@ -40,6 +40,7 @@ const landmarks = [
 
 export default function TempleMap() {
   const canvas = useRef(null);
+  const explored = useRef(false);
   const mapRef = useRef(null);
   const [exploring, setExploring] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -52,20 +53,24 @@ export default function TempleMap() {
       minZoom: -3, maxZoom: 2.5, scrollWheelZoom: false,
     });
     mapRef.current = map;
-    let initialized = false;
+    let fitting = false;
     const resize = () => {
+      fitting = true;
       map.invalidateSize({ pan: false });
       const { x, y } = map.getSize();
       const min = Math.log2(Math.max(x / 2700, y / 1760));
+      map.setMaxZoom(Math.max(2.5, min + 2));
       map.setMinZoom(min);
-      if (!initialized) {
-        map.setView(center, Math.max(min, Math.log2(Math.min(x / 690, y / 600))));
-        initialized = true;
+      if (!explored.current) {
+        map.setView(center, Math.max(min, Math.log2(Math.min(x / 690, y / 600))), { animate: false });
       }
       map.panInsideBounds(bounds, { animate: false });
+      fitting = false;
     };
     resize();
-    map.on('dragstart zoomstart', () => setExploring(true));
+    map.on('dragstart zoomstart', () => {
+      if (!fitting) { explored.current = true; setExploring(true); }
+    });
     const observer = new ResizeObserver(resize);
     observer.observe(canvas.current);
     L.imageOverlay(roads, bounds).addTo(map);
@@ -98,12 +103,16 @@ export default function TempleMap() {
       title: temple.nameMl, alt: temple.nameMl, zIndexOffset: 2000,
       icon: L.divIcon({
         className: 'temple-pin', iconSize: [42,54], iconAnchor: [21,54],
-        html: '<span>നല്ലായണി<small>ക്ഷേത്രം</small></span><i></i>',
+        html: '<div><span>നല്ലായണി<small>ക്ഷേത്രം</small></span><i></i></div>',
       }),
     }).addTo(map);
     pin.on('click', () => map.setView(center, Math.max(1, map.getZoom())));
     const updateLabels = () => {
-      const scale = map.getZoomScale(map.getZoom(), 0);
+      // Leaflet positions are pixels. Compare labels in their unscaled coordinates.
+      const factor = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16;
+      canvas.current.style.setProperty('--marker-scale', factor);
+      const scale = map.getZoomScale(map.getZoom(), 0) / factor;
+      const size = map.getSize().divideBy(factor);
       const occupied = [[-137,-74,25,5]];
       labels.forEach((marker, index) => {
         const { lat, lng } = marker.getLatLng();
@@ -111,8 +120,7 @@ export default function TempleMap() {
         const y = center[0] - lat;
         const left = x * scale - 61;
         const top = y * scale + (index === 0 ? -49 : 6);
-        const point = map.latLngToContainerPoint(marker.getLatLng());
-        const size = map.getSize();
+        const point = map.latLngToContainerPoint(marker.getLatLng()).divideBy(factor);
         const clipped = point.x < 60 || point.x > size.x - 60 ||
           point.y < (index === 0 ? 49 : 0) || point.y > size.y - (index === 0 ? 0 : 64);
         const hidden = clipped || occupied.some(([l,t,r,b]) => left < r && left+122 > l && top < b && top+64 > t);
@@ -149,7 +157,7 @@ export default function TempleMap() {
       <div className="street-tools">
         <button aria-label="വലുതാക്കുക" onClick={() => mapRef.current.zoomIn(0.5)}><Plus /></button>
         <button aria-label="ചെറുതാക്കുക" onClick={() => mapRef.current.zoomOut(0.5)}><Minus /></button>
-        <button aria-label="ക്ഷേത്രം മധ്യത്തിൽ കാണിക്കുക" onClick={() => { mapRef.current.setView(center, Math.log2(Math.min(canvas.current.clientWidth / 690, canvas.current.clientHeight / 600)), { animate: false }); setExploring(false); }}><Crosshair /></button>
+        <button aria-label="ക്ഷേത്രം മധ്യത്തിൽ കാണിക്കുക" onClick={() => { mapRef.current.setView(center, Math.log2(Math.min(canvas.current.clientWidth / 690, canvas.current.clientHeight / 600)), { animate: false }); explored.current = false; setExploring(false); }}><Crosshair /></button>
         <button aria-label={expanded ? 'പൂർണസ്ക്രീൻ അടയ്ക്കുക' : 'പൂർണസ്ക്രീനിൽ കാണുക'} onClick={() => setExpanded(!expanded)}>
           {expanded ? <Minimize /> : <Maximize />}
         </button>

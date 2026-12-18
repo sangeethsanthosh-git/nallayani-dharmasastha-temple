@@ -34,7 +34,7 @@ export default function GrandDarshanPass({ isOpen, onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md overflow-y-auto font-malayalam">
+    <div className="fixed inset-0 z-50 flex overflow-y-auto items-start [&>*]:my-auto justify-center p-4 bg-black/75 backdrop-blur-md font-malayalam">
       <motion.div
         initial={{ opacity: 0, scale: 0.95, y: 15 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -152,7 +152,7 @@ export default function GrandDarshanPass({ isOpen, onClose }) {
                     <Clock className="w-4 h-4 text-[#F5C255]" />
                     <div>
                       <div className="font-bold text-xs">പ്രഭാത ദർശനം</div>
-                      <div className="text-[11px] opacity-85">05:00 AM – 07:00 AM (ശനി/വിശേഷം: 08:30 AM)</div>
+                      <div className="text-[0.6875rem] opacity-85">05:00 AM – 07:00 AM (ശനി/വിശേഷം: 08:30 AM)</div>
                     </div>
                   </label>
 
@@ -174,7 +174,7 @@ export default function GrandDarshanPass({ isOpen, onClose }) {
                     <Clock className="w-4 h-4 text-[#F5C255]" />
                     <div>
                       <div className="font-bold text-xs">സായാഹ്ന ദർശനം</div>
-                      <div className="text-[11px] opacity-85">05:00 PM – 07:00 PM</div>
+                      <div className="text-[0.6875rem] opacity-85">05:00 PM – 07:00 PM</div>
                     </div>
                   </label>
                 </div>
@@ -209,7 +209,7 @@ export default function GrandDarshanPass({ isOpen, onClose }) {
 
               <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pb-6 border-b border-[#F5C255]/40 text-center sm:text-left">
                 <div>
-                  <span className="text-[11px] font-serif text-[#F5C255] font-bold">
+                  <span className="text-[0.6875rem] font-serif text-[#F5C255] font-bold">
                     ഔദ്യോഗിക ഡിജിറ്റൽ ദർശന പാസ്സ്
                   </span>
                   <h4 className="text-xl sm:text-2xl font-bold font-serif text-[#FAF7F0]">
@@ -253,7 +253,7 @@ export default function GrandDarshanPass({ isOpen, onClose }) {
 
               <div className="pt-4 border-t border-[#F5C255]/30 flex flex-col sm:flex-row items-center justify-between text-xs font-serif text-[#F5C255] text-center sm:text-left gap-2">
                 <span>സ്വാമിയേ ശരണം അയ്യപ്പാ! അങ്ങയുടെ ദർശനം അനുഗ്രഹപ്രദമാകട്ടെ.</span>
-                <span className="text-[10px] text-white/70">ഇഷ്യൂ ചെയ്ത സമയം: {passData.issuedAt}</span>
+                <span className="text-[0.625rem] text-white/70">ഇഷ്യൂ ചെയ്ത സമയം: {passData.issuedAt}</span>
               </div>
             </div>
 

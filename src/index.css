@@ -868,7 +868,7 @@
     max-width: 100%;
   }
 
-  section:not(.hero-cinematic):not(#grand-slokas):not(#grand-gallery):not(#grand-contact) {
+  section:not(.hero-cinematic):not(#grand-slokas):not(#grand-gallery):not(#grand-contact):not(#grand-home) {
     padding-top: 4.5rem !important;
     padding-bottom: 4.5rem !important;
   }
@@ -1550,3 +1550,43 @@
   }
 }
 
+
+@keyframes hero-aura-pulse {
+  0%,100% { transform:scale(.98); opacity:.88; }
+  50% { transform:scale(1.03); opacity:1; }
+}
+@keyframes hero-rays-turn { to { transform:rotate(360deg); } }
+@media (prefers-reduced-motion:no-preference) {
+  .hero-aura { animation:hero-aura-pulse 6s ease-in-out infinite; }
+  .hero-rays { animation:hero-rays-turn 75s linear infinite; }
+  .hero-rays-reverse { animation-duration:110s; animation-direction:reverse; }
+}
+#grand-home.hero-offscreen * { animation-play-state:paused !important; }
+
+@media (max-width: 1023px) {
+  #grand-home { padding-top: 9.5rem; }
+}
+
+/* Keep the reading measure stable while scaling up on presentation displays. */
+@media screen and (min-width: 1536px) {
+  html { font-size: clamp(100%, min(1.04vw, 1.95vh), 500%); }
+}
+
+@media (min-width: 560px) and (max-width: 1023px) and (orientation: landscape) {
+  #grand-home { padding-top: 9rem; padding-bottom: 1rem; }
+  #grand-home .hero-layout {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 1rem;
+  }
+  #grand-home .hero-layout > div:last-child > div { max-width: min(34vw, 52svh); }
+  #grand-home h1 { font-size: clamp(2rem, 5.4vw, 3rem); }
+}
+
+/* Portrait signage has room for a larger central image below the heading. */
+@media (min-width: 1024px) and (max-aspect-ratio: 3/4) {
+  #grand-home { padding-top: 14svh; }
+  #grand-home .hero-layout { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  #grand-home .hero-layout > div { grid-column: auto; text-align: center; }
+  #grand-home .hero-layout p { margin-inline: auto; }
+  #grand-home .hero-layout > div:last-child > div { max-width: min(52vw, 32svh); }
+}

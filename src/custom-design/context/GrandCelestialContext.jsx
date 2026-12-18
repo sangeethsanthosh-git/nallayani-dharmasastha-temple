@@ -11,23 +11,13 @@ function clamp(val, min, max) {
   return Math.min(max, Math.max(min, val));
 }
 
-function toDeg(rad) {
-  return Math.abs(rad) <= Math.PI * 2 ? (rad * 180) / Math.PI : rad;
-}
-
-function azFromNorth(az) {
-  const d = toDeg(az) + 180;
-  return ((d % 360) + 360) % 360;
-}
-
-function posFromAltAz(alt, az) {
-  const altDeg = toDeg(alt);
-  const azDeg = azFromNorth(az);
-  const eastToWest = clamp((azDeg - 66) / 228, 0, 1);
-  const altProgress = clamp((altDeg - HORIZON_ALTITUDE) / 86, 0, 1);
+// SunCalc 2 emits degrees, with azimuth clockwise from north.
+// Project the east-west component to keep the path continuous across north.
+function posFromAltAz(altDeg, azDeg) {
+  const east = Math.sin(azDeg * Math.PI / 180) * Math.cos(altDeg * Math.PI / 180);
   return {
-    left: 10 + eastToWest * 80,
-    top: 52 - Math.sin(altProgress * Math.PI * 0.5) * 38,
+    left: 50 - east * 39,
+    top: 37 - Math.sin(Math.max(0, altDeg) * Math.PI / 180) * 21,
     altitudeDeg: altDeg,
     azimuthDeg: azDeg,
   };
@@ -83,7 +73,7 @@ export function GrandCelestialProvider({ children }) {
 
   const sunAboveHorizon =
     effectiveDate >= sunTimes.sunrise &&
-    effectiveDate <= sunTimes.sunset &&
+    effectiveDate < sunTimes.sunset &&
     sunPosition.altitudeDeg > HORIZON_ALTITUDE;
 
   const daylightStrength = clamp((sunPosition.altitudeDeg + 6) / 42, 0, 1);
@@ -115,11 +105,11 @@ export function GrandCelestialProvider({ children }) {
   }, [effectiveDate]);
 
   const moonAboveHorizon = moonPosition.altitudeDeg > 0;
-  const isNight = !sunAboveHorizon;
+
 
   const skyTheme = useMemo(() => {
     const alt = sunPosition.altitudeDeg;
-    const isMorning = effectiveDate.getHours() < 12;
+    const isMorning = new Date(+effectiveDate + 19800000).getUTCHours() < 12;
     const night = clamp((-alt - 3) / 16, 0, 1);
     const twilight = clamp(1 - Math.abs(alt + 3) / 10, 0, 1);
 
@@ -256,7 +246,8 @@ export function GrandCelestialProvider({ children }) {
       top: !moonAboveHorizon && simulationMode === 'midnight' ? 20 : moonPosition.top,
       ...moonIllum,
       aboveHorizon: moonAboveHorizon,
-      visible: moonAboveHorizon || simulationMode === 'midnight',
+      visible: (effectiveDate < sunTimes.sunrise || effectiveDate >= sunTimes.sunset) &&
+        (moonAboveHorizon || simulationMode === 'midnight'),
       moonrise: moonTimes.rise,
       moonset: moonTimes.set,
     },

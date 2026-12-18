@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Play, Pause, Clock, Sparkles } from 'lucide-react';
 import { useGrandCelestial } from '../context/GrandCelestialContext';
@@ -30,10 +30,20 @@ export default function GrandHero() {
     }
   };
 
+  const heroRef = useRef(null);
+  useEffect(() => {
+    const hero = heroRef.current;
+    const observer = new IntersectionObserver(([entry]) => {
+      hero.classList.toggle('hero-offscreen', !entry.isIntersecting);
+    });
+    observer.observe(hero);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <section
+    <section ref={heroRef}
       id="grand-home"
-      className="relative min-h-[100svh] overflow-hidden bg-[#0a1120] text-[#FAF7F0] flex flex-col justify-between pt-24 sm:pt-28 pb-8 font-malayalam"
+      className="relative min-h-screen min-h-[100svh] lg:min-h-[100dvh] overflow-hidden bg-[#0a1120] text-[#FAF7F0] flex flex-col justify-between pt-24 pb-5 font-malayalam"
       style={{ isolation: 'isolate' }}
     >
       {/* ── 1. Earth-Behavior Celestial Sky Canvas (Sun, Moon, Stars, Horizon Scattering) ── */}
@@ -47,8 +57,8 @@ export default function GrandHero() {
             backgroundImage: `url(${westernGhatsDay})`,
             opacity: Math.max(0, Math.min(1, sun.daylightStrength ?? (isDay ? 1 : 0))),
             filter: `brightness(${0.55 + (sun.daylightStrength || 0) * 0.45}) saturate(${0.95 + (sun.goldenStrength || 0) * 0.35})`,
-            maskImage: 'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.08) 28%, rgba(0,0,0,0.82) 52%, rgba(0,0,0,1) 74%)',
-            WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.08) 28%, rgba(0,0,0,0.82) 52%, rgba(0,0,0,1) 74%)',
+            maskImage: 'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.04) 36%, rgba(0,0,0,0.82) 54%, rgba(0,0,0,1) 74%)',
+            WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.04) 36%, rgba(0,0,0,0.82) 54%, rgba(0,0,0,1) 74%)',
           }}
         />
 
@@ -58,8 +68,8 @@ export default function GrandHero() {
             backgroundImage: `url(${westernGhatsNight})`,
             opacity: Math.max(0, Math.min(0.95, 1 - (sun.daylightStrength ?? (isDay ? 1 : 0)))),
             filter: 'brightness(0.88) contrast(1.06)',
-            maskImage: 'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.08) 28%, rgba(0,0,0,0.82) 52%, rgba(0,0,0,1) 74%)',
-            WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.08) 28%, rgba(0,0,0,0.82) 52%, rgba(0,0,0,1) 74%)',
+            maskImage: 'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.04) 36%, rgba(0,0,0,0.82) 54%, rgba(0,0,0,1) 74%)',
+            WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.04) 36%, rgba(0,0,0,0.82) 54%, rgba(0,0,0,1) 74%)',
           }}
         />
 
@@ -88,7 +98,7 @@ export default function GrandHero() {
 
       {/* ── 6. Two-Column Grid: Text on Left, Lord Ayyappa on Right ── */}
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full my-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <div className="hero-layout grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-12 items-center">
           
           {/* Left Column: Heading, Subtitle, Actions, Scrubber */}
           <div className="lg:col-span-7 text-center lg:text-left">
@@ -136,16 +146,13 @@ export default function GrandHero() {
           </div>
 
           {/* Right Column: Centered Lord Ayyappa with Radiating Crown Jyothi */}
-          <div className="lg:col-span-5 flex items-center justify-center relative select-none mt-4 lg:mt-0">
-            <div className="relative w-full max-w-[300px] xs:max-w-[345px] sm:max-w-[420px] lg:max-w-[470px] mx-auto">
+          <div className="lg:col-span-5 flex items-center justify-center relative select-none">
+            <div className="relative w-full max-w-[min(62vw,28svh)] sm:max-w-[min(46vw,35svh)] lg:max-w-[min(28rem,54svh)] mx-auto">
               
               {/* Realistic Volumetric Divine Light (Prabha) anchored behind Lord Ayyappa's Head */}
               <div className="absolute left-[50%] top-[21%] w-[135%] aspect-square -translate-x-1/2 -translate-y-1/2 pointer-events-none z-0">
                 {/* 1. Wide Atmospheric Aura */}
-                <motion.div
-                  animate={{ scale: [0.98, 1.03, 0.98], opacity: [0.88, 1, 0.88] }}
-                  transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
-                  className="absolute inset-0 rounded-full blur-2xl"
+                <div className="hero-aura absolute inset-0 rounded-full blur-2xl"
                   style={{
                     background: `radial-gradient(circle, ${sky.heroTint?.haloColor || 'rgba(255, 224, 130, 0.72)'} 0%, rgba(245, 194, 85, 0.34) 38%, rgba(216, 140, 45, 0.10) 62%, transparent 76%)`,
                     willChange: 'transform, opacity',
@@ -153,10 +160,7 @@ export default function GrandHero() {
                 />
 
                 {/* 2. Soft Volumetric Light Rays (GPU-composited rotation) */}
-                <motion.div
-                  animate={{ rotate: 360 }}
-                  transition={{ duration: 75, repeat: Infinity, ease: 'linear' }}
-                  className="absolute inset-[4%] rounded-full blur-md opacity-80"
+                <div className="hero-rays absolute inset-[4%] rounded-full blur-md opacity-80"
                   style={{
                     background:
                       'repeating-conic-gradient(from 0deg, rgba(255, 248, 215, 0.36) 0deg 8deg, transparent 8deg 24deg, rgba(255, 224, 135, 0.24) 24deg 30deg, transparent 30deg 45deg)',
@@ -167,10 +171,7 @@ export default function GrandHero() {
                 />
 
                 {/* 3. Counter-drifting Soft Secondary Rays */}
-                <motion.div
-                  animate={{ rotate: -360 }}
-                  transition={{ duration: 110, repeat: Infinity, ease: 'linear' }}
-                  className="absolute inset-[10%] rounded-full blur-lg opacity-65"
+                <div className="hero-rays hero-rays-reverse absolute inset-[10%] rounded-full blur-lg opacity-65"
                   style={{
                     background:
                       'repeating-conic-gradient(from 15deg, rgba(255, 252, 232, 0.30) 0deg 12deg, transparent 12deg 36deg)',
@@ -208,7 +209,7 @@ export default function GrandHero() {
       </div>
 
       {/* ── 7. Bottom Information Strip (Neatly aligned) ── */}
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full mt-6">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full mt-4">
         <div
           className="border border-[#D8A43A]/40 rounded-2xl p-3.5 sm:p-4 backdrop-blur-xl shadow-2xl flex flex-col md:flex-row items-center justify-between gap-3 transition-colors duration-1000"
           style={{ backgroundColor: sky.heroTint?.cardBg || 'rgba(18, 8, 4, 0.9)' }}
@@ -219,7 +220,7 @@ export default function GrandHero() {
               <Clock className="w-4 h-4" />
             </div>
             <div>
-              <p className="text-[10px] font-serif text-[#D8A43A] font-bold leading-tight">
+              <p className="text-[0.625rem] font-serif text-[#D8A43A] font-bold leading-tight">
                 നിത്യ ദർശന സമയം
               </p>
               <p className="font-serif text-xs sm:text-sm font-semibold text-[#FAF7F0] leading-tight mt-0.5">
