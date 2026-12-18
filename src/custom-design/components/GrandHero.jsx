@@ -40,14 +40,23 @@ export default function GrandHero() {
     if (!audio || sessionStorage.getItem('templeAudioPaused') === '1') return;
 
     let cancelled = false;
-    const events = ['pointerdown', 'keydown', 'touchstart'];
+    const events = ['click', 'touchend', 'pointerdown', 'keydown'];
 
     const cleanup = () => {
-      events.forEach((ev) => window.removeEventListener(ev, tryPlay));
+      events.forEach((ev) => window.removeEventListener(ev, tryPlay, true));
     };
+
+    const onPlay = () => { if (!cancelled) setAudioPlaying(true); };
+    const onPause = () => { if (!cancelled) setAudioPlaying(false); };
+    audio.addEventListener('play', onPlay);
+    audio.addEventListener('pause', onPause);
 
     const tryPlay = () => {
       if (cancelled || sessionStorage.getItem('templeAudioPaused') === '1') {
+        cleanup();
+        return;
+      }
+      if (!audio.paused) {
         cleanup();
         return;
       }
@@ -56,16 +65,18 @@ export default function GrandHero() {
         if (!cancelled) setAudioPlaying(true);
         cleanup();
       }).catch(() => {
-        // Browser blocked autoplay until first user interaction.
+        // Browser blocked autoplay until a valid user gesture (click/touchend/keydown).
       });
     };
 
     tryPlay();
-    events.forEach((ev) => window.addEventListener(ev, tryPlay, { passive: true }));
+    events.forEach((ev) => window.addEventListener(ev, tryPlay, { capture: true, passive: true }));
 
     return () => {
       cancelled = true;
       cleanup();
+      audio.removeEventListener('play', onPlay);
+      audio.removeEventListener('pause', onPause);
     };
   }, []);
 
@@ -276,7 +287,7 @@ export default function GrandHero() {
               {audioPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
               <span>{audioPlaying ? 'പൂജാ മന്ത്രം നിർത്തുക' : 'പൂജാ മന്ത്രം കേൾക്കുക'}</span>
             </button>
-            <audio ref={audioRef} loop preload="auto">
+            <audio ref={audioRef} loop preload="auto" playsInline>
               <source src="/bgaudio.webm" type="audio/webm; codecs=opus" />
               <source src="/bgaudio.m4a" type="audio/mp4" />
               <source src="/bgaudio.mpeg" type="audio/mpeg" />
