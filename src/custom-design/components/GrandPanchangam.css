@@ -1,0 +1,74 @@
+﻿#grand-panchangam {
+  --gold:#f1ce8d; --line:1px solid #e9c68738;
+  position:relative; isolation:isolate; color:#f7f3ea;
+  font:16px/1.65 'Noto Sans Malayalam',sans-serif;
+  padding:clamp(42px,5vw,80px) 5vw !important;
+  background:radial-gradient(ellipse at 28% 41%,#263b65 0%,transparent 48%),
+    radial-gradient(ellipse at 90% 100%,#382647,transparent 50%),#080f25;
+}
+#grand-panchangam::before {
+  content:''; position:absolute; inset:0; z-index:-1; opacity:.55;
+  background-image:radial-gradient(1px 1px at 16% 23%,white,transparent),
+    radial-gradient(1.5px 1.5px at 68% 72%,#ffe9bd,transparent),
+    radial-gradient(1px 1px at 43% 36%,#e6f3ff,transparent);
+  background-size:81px 107px, 173px 193px, 113px 149px;
+}
+.panch-inner { max-width:1120px; margin:auto; }
+.panch-heading,.nak-picker,.panch-switch {
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+}
+.panch-heading,.nak-picker { justify-content:center; color:var(--gold); }
+#panch-title { text-align:center; font-weight:650; font-size:clamp(26px,3.7vw,54px); margin:8px 0 28px; }
+.panch-layout { display:grid; grid-template-columns: .95fr 1.05fr; gap:6%; align-items:center; }
+.nakshatra { text-align:center; min-width:0; }
+.nak-wheel {
+  position:relative; aspect-ratio:1; max-width:480px; margin:auto; container-type:inline-size;
+  background:radial-gradient(circle,#07152e 26%,#2b4268 43%,#0b1731 61%,transparent 70%);
+}
+.nak-gold { width:100%; stroke:#eac886ac; stroke-width:.7; fill:none; }
+.nak-wheel button,.nak-wheel .nak-sun,.nak-wheel .nak-moon {
+  position:absolute; transform:translate(-50%,-50%); border-radius:50%;
+}
+.nak-wheel button {
+  width:9.4%; aspect-ratio:1; color:#fff2ce; font:4.1cqw Georgia,serif;
+  border:1px solid transparent;
+}
+.nak-wheel button:hover,.nak-wheel button[aria-pressed=true] { border-color:var(--gold); background:#ffe5ad26; }
+.nak-wheel button[aria-current=true] { color:#35200c; background:var(--gold); box-shadow:0 0 20px #ffbc50a6; }
+.nak-sun,.nak-moon { width:5cqw; height:5cqw; color:#ffd183; fill:#fac059; filter:drop-shadow(0 0 4px #ffaa23); }
+.nak-wheel .nak-moon { fill:#edf7ff; color:white; filter:drop-shadow(0 0 5px #90b7ff); }
+.nak-center { position:absolute; inset:29%; display:grid; place-content:center; }
+.nak-center small { color:#dcddee; font-size:3cqw; }
+.nak-center strong { font:14cqw/1.14 Georgia,serif; color:var(--gold); }
+.nak-center span { font-size:4.3cqw; }
+.nak-picker { margin-top:18px; flex-wrap:wrap; }
+.nak-picker select { color:#fff5e1; border:1px solid #e2c18880; background:#142342; border-radius:24px; padding:9px 12px; min-height:46px; }
+.nak-detail,.panch-note,.panch-switch p,.panch-data dd small { color:#ccd6eb; font-size:14px; margin-top:6px; }
+.panch-switch { text-align:center; }
+.panch-switch button:not(.panch-reset) { display:grid; place-items:center; width:46px; height:46px; flex:none; border:1px solid #f1ce8d66; color:var(--gold); border-radius:50%; }
+.panch-switch button:not(.panch-reset):hover { background:#efcd8d; color:#131933; }
+.panch-switch strong { font-size:clamp(18px,2vw,26px); color:var(--gold); }
+.panch-reset { display:block; margin:6px auto 0; text-decoration:underline; text-underline-offset:4px; }
+.panch-data dl { margin:22px 0 16px; border-bottom:var(--line); }
+.panch-data dl div { display:grid; grid-template-columns:27% 1fr; gap:8px; border-top:var(--line); padding:17px 0; }
+.panch-data dt { color:var(--gold); }
+.panch-data dd { font-size:18px; font-weight:600; }
+.panch-data dd small { display:block; font-weight:400; }
+.panch-note { font-size:13px; }
+@media(max-width:850px) {
+  .panch-layout { grid-template-columns:1fr; gap:30px; }
+  .panch-inner { max-width:530px; }
+  .nak-wheel { max-width:410px; }
+}
+@media(max-width:480px) {
+  .panch-data dd,.nak-picker,.panch-data dt { font-size:15px; }
+  .panch-data dd small { font-size:13px; }
+  .nak-picker { gap:6px; }
+  .panch-switch { gap:4px; }
+}
+.panch-periods { border-bottom:var(--line); margin:-10px 0 14px; }
+.panch-periods summary { cursor:pointer; padding:12px 0; color:var(--gold); }
+.panch-periods p { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 10px; padding:6px 0; }
+.panch-periods strong { font:500 15px/1.7 system-ui,sans-serif; }
+.panch-periods p:last-child { padding-bottom:16px; }
+@media(max-width:400px) { .panch-periods p,.panch-periods strong { font-size:14px; } }

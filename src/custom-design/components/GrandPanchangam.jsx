@@ -1,120 +1,121 @@
-import React from 'react';
-import { Sun, Sunset, Moon, Compass, Clock, Calendar as CalendarIcon } from 'lucide-react';
-import { useGrandCelestial } from '../context/GrandCelestialContext';
-import { GRAND_TEMPLE_INFO } from '../data/grandTempleData';
+﻿import { useEffect, useMemo, useState } from 'react';
+import { ChevronLeft, ChevronRight, Sun, Moon, Sparkles } from 'lucide-react';
+import { Kollavarsham } from 'kollavarsham';
+import { GRAND_TEMPLE_INFO as temple } from '../data/grandTempleData';
+import { daylightPeriods, longitudes, panchangaAt, stars } from '../data/panchanga';
+import './GrandPanchangam.css';
+
+const { lat, lng } = temple.coordinates;
+const calendar = new Kollavarsham({ system: 'SuryaSiddhanta', latitude: lat, longitude: lng });
+const dayMs = 86400000;
+const ist = 19800000;
+const format = options => new Intl.DateTimeFormat('ml-IN', { timeZone: 'Asia/Kolkata', ...options });
+const dateFormat = format({ dateStyle: 'long' });
+const weekday = format({ weekday: 'long' });
+const clock = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: true });
+const step = 360 / stars.length;
+const number = n => String(n).padStart(2, '0');
+
+function orbit(angle, radius) {
+  const radians = angle * Math.PI / 180;
+  return { left: (50 + Math.sin(radians) * radius) + '%', top: (50 - Math.cos(radians) * radius) + '%' };
+}
+
+function StarWheel({ date, current, sky }) {
+  const [picked, setPicked] = useState(null);
+  const selected = picked ?? current;
+  return (
+    <div className="nakshatra">
+      <div className="nak-wheel" role="group" aria-label="നക്ഷത്രചക്രം">
+        <svg viewBox="-200 -200 400 400" aria-hidden="true" className="nak-gold">
+          {[85,90,124,146,150,192,197].map(r => <circle key={r} r={r} />)}
+          <circle r="140" strokeDasharray="1 4" />
+          {stars.map((star,i) => (
+            <g key={star} transform={'rotate(' + i * step + ')'}>
+              <path d="M0 -90Q-18-103 0-123Q18-103 0-90Z" fill="#eabd6612" />
+              <path d="M0-96V-114M-3-108L0-114L3-108" />
+              <path transform={'rotate(' + step/2 + ')'} d="M0-150V-192M0-91L-3-103L0-111L3-103Z" />
+            </g>
+          ))}
+        </svg>
+        {stars.map((star,i) => (
+          <button key={star} type="button" style={orbit(i*step,42.75)}
+            title={star} aria-label={star} aria-current={current === i} aria-pressed={selected === i}
+            onClick={() => setPicked(i)}>{number(i+1)}</button>
+        ))}
+        <Sun className="nak-sun" style={orbit(sky.sun-step/2,33.2)} aria-label="സൂര്യൻ" />
+        <Moon className="nak-moon" style={orbit(sky.moon-step/2,27)} aria-label="ചന്ദ്രൻ" />
+        <div className="nak-center">
+          <small>കൊല്ലവർഷം {date.year}</small>
+          <strong>{date.date}</strong>
+          <span>{date.mlMasaName}</span>
+        </div>
+      </div>
+      <div className="nak-picker">
+        <label htmlFor="nak-select">നക്ഷത്രചക്രം</label>
+        <select id="nak-select" value={selected} onChange={e => setPicked(Number(e.target.value))}>
+          {stars.map((star,i) => <option key={star} value={i}>{number(i+1)} · {star}{current === i ? ' ✦' : ''}</option>)}
+        </select>
+      </div>
+      <p className="nak-detail" aria-live="polite">{selected === current ? '✦ ' : ''}{stars[selected]} · അടുത്തത് {stars[(selected + 1) % stars.length]}</p>
+    </div>
+  );
+}
 
 export default function GrandPanchangam() {
-  const { sun, moon, formatAstroTime } = useGrandCelestial();
+  const [now, setNow] = useState(Date.now);
+  const [offset, setOffset] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 10000);
+    return () => clearInterval(id);
+  }, []);
+  const start = (Math.floor((now + ist) / dayMs) + offset) * dayMs - ist;
+  const { date, sunrise, periods } = useMemo(() => {
+    const civil = new Date(start + ist);
+    const day = new Date(civil.getUTCFullYear(), civil.getUTCMonth(), civil.getUTCDate(), 6);
+    return { date: calendar.fromGregorianDate(day), ...daylightPeriods(start, lat, lng) };
+  }, [start]);
+  const instant = offset ? +sunrise : Math.floor(now / 60000) * 60000;
+  const { entries, paksha } = useMemo(() => panchangaAt(instant), [instant]);
+  const sky = useMemo(() => longitudes(instant), [instant]);
+  const until = end => (end >= start + dayMs ? 'അടുത്ത ദിവസം ' : '') + clock.format(Math.round(end/60000)*60000).toUpperCase();
+  const labels = ['നക്ഷത്രം','തിഥി','യോഗം','കരണം'];
 
   return (
-    <section id="grand-panchangam" className="relative py-24 sm:py-32 bg-[#FAF7F0] text-[#4A332B] paper-texture font-malayalam">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 bg-[#6B1F1F] text-[#F5C255] px-4 py-1.5 rounded-full text-xs font-serif font-bold uppercase tracking-widest mb-3 border border-[#D8A43A]">
-            <Compass className="w-3.5 h-3.5 text-[#F5C255]" />
-            ജ്യോതിഷ പഞ്ചാംഗം
+    <section id="grand-panchangam" lang="ml" aria-labelledby="panch-title">
+      <div className="panch-inner">
+        <div className="panch-heading"><Sparkles size={19} /> വേങ്കടമ്പ് · കേരളം</div>
+        <h2 id="panch-title">{offset ? 'ദിനപഞ്ചാംഗം' : 'ഇന്നത്തെ പഞ്ചാംഗം'}</h2>
+        <div className="panch-layout">
+          <StarWheel key={start} date={date} current={stars.indexOf(entries[0].name)} sky={sky} />
+          <div className="panch-data">
+            <div className="panch-switch">
+              <button aria-label="മുൻ ദിവസം" onClick={() => setOffset(offset-1)}><ChevronLeft /></button>
+              <div aria-live="polite"><strong>{dateFormat.format(start)}</strong>
+                {offset ? <button className="panch-reset" onClick={() => setOffset(0)}>ഇന്നിലേക്ക് മടങ്ങുക</button> : <p>ഇപ്പോൾ · ഇന്ത്യൻ സമയം</p>}
+              </div>
+              <button aria-label="അടുത്ത ദിവസം" onClick={() => setOffset(offset+1)}><ChevronRight /></button>
+            </div>
+            <dl>
+              <div><dt>വാരം</dt><dd>{weekday.format(start)}</dd></div>
+              {entries.map(({name,end,next},i) => (
+                <div key={labels[i]}>
+                  <dt>{labels[i]}</dt>
+                  <dd>{i === 1 ? paksha + ' · ' : ''}{name}
+                    <small>{until(end)} വരെ · തുടർന്ന് {next}</small>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <details className="panch-periods">
+              <summary>രാഹുകാലവും മറ്റു സമയങ്ങളും</summary>
+              {periods.map(({ label, from, to }) => (
+                <p key={label}><span>{label}</span><strong>{until(from)} – {until(to)}</strong></p>
+              ))}
+            </details>
+            <p className="panch-note">{offset !== 0 && 'സൂര്യോദയത്തിലെ വിവരങ്ങൾ · ഇന്ത്യൻ സമയം · '}ദൃക്‌ഗണിതം (ലാഹിരി) · കൊല്ലവർഷം സൂര്യസിദ്ധാന്തപ്രകാരം. പ്രാദേശിക പഞ്ചാംഗവുമായി ചെറിയ വ്യത്യാസങ്ങൾ വരാം.</p>
           </div>
-          <h2 className="text-3xl sm:text-5xl font-bold font-serif text-[#6B1F1F] tracking-tight">
-            നിത്യ പഞ്ചാംഗ ഗണനം
-          </h2>
-          <p className="mt-4 font-serif text-base sm:text-lg text-[#4A332B]/80 leading-relaxed">
-            കൊല്ലവർഷ ഗണനപ്രകാരമുള്ള തിഥി, നക്ഷത്രം, രാഹുകാലം, സൂര്യ-ചന്ദ്രോദയ സമയങ്ങൾ.
-          </p>
-          <div className="w-24 h-px bg-[#D8A43A] mx-auto mt-6" />
         </div>
-
-        {/* 4-Card Celestial Dashboard */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-          
-          {/* 1. Kollavarsham & Nakshatram */}
-          <div className="editorial-frame bg-[#FFFDF7] rounded-2xl p-6 shadow-xl flex flex-col justify-between">
-            <div>
-              <div className="flex items-center gap-2 text-xs font-serif text-[#B87418] font-bold mb-3">
-                <CalendarIcon className="w-4 h-4 text-[#B87418]" />
-                <span>കൊല്ലവർഷ തീയതി</span>
-              </div>
-              <h3 className="text-xl font-bold font-serif text-[#6B1F1F] mb-1">
-                ചിങ്ങം / കന്നി 1202
-              </h3>
-              <p className="text-sm font-serif text-[#4A332B] font-semibold">
-                നക്ഷത്രം: ഉത്രം
-              </p>
-            </div>
-            <div className="mt-4 pt-3 border-t border-[#D8A43A]/30 text-xs font-serif text-[#4A332B]/75">
-              തിഥി: ശുക്ലപക്ഷ പഞ്ചമി
-            </div>
-          </div>
-
-          {/* 2. Live Sunrise & Sunset */}
-          <div className="editorial-frame bg-[#FFFDF7] rounded-2xl p-6 shadow-xl flex flex-col justify-between">
-            <div>
-              <div className="flex items-center gap-2 text-xs font-serif text-[#B87418] font-bold mb-3">
-                <Sun className="w-4 h-4 text-amber-500" />
-                <span>സൂര്യോദയം & അസ്തമയം</span>
-              </div>
-              <div className="grid grid-cols-2 gap-2 my-2">
-                <div className="bg-[#FAF7F0] p-2.5 rounded-xl border border-[#D8A43A]/20">
-                  <span className="text-[10px] text-[#4A332B]/60 font-serif block">ഉദയം</span>
-                  <span className="font-serif font-bold text-sm text-[#4A332B]">{formatAstroTime(sun.sunrise)}</span>
-                </div>
-                <div className="bg-[#FAF7F0] p-2.5 rounded-xl border border-[#D8A43A]/20">
-                  <span className="text-[10px] text-[#4A332B]/60 font-serif block">അസ്തമയം</span>
-                  <span className="font-serif font-bold text-sm text-[#4A332B]">{formatAstroTime(sun.sunset)}</span>
-                </div>
-              </div>
-            </div>
-            <div className="mt-2 pt-3 border-t border-[#D8A43A]/30 text-xs font-serif text-[#4A332B]/75">
-              സന്ധ്യാ വന്ദനം: {formatAstroTime(sun.sunset)}
-            </div>
-          </div>
-
-          {/* 3. Live Moon Phase */}
-          <div className="editorial-frame bg-[#FFFDF7] rounded-2xl p-6 shadow-xl flex flex-col justify-between">
-            <div>
-              <div className="flex items-center gap-2 text-xs font-serif text-[#B87418] font-bold mb-3">
-                <Moon className="w-4 h-4 text-indigo-500" />
-                <span>ചന്ദ്രദശ & പ്രകാശം</span>
-              </div>
-              <h3 className="text-base font-bold font-serif text-[#6B1F1F] mb-1">
-                {moon.phaseName}
-              </h3>
-              <p className="text-sm font-serif text-[#B87418] font-semibold">
-                പ്രകാശ തോത്: {Math.round(moon.fraction * 100)}%
-              </p>
-            </div>
-            <div className="mt-4 pt-3 border-t border-[#D8A43A]/30 text-xs font-serif text-[#4A332B]/75">
-              ചന്ദ്രോദയം: {formatAstroTime(moon.moonrise)}
-            </div>
-          </div>
-
-          {/* 4. Inauspicious Periods (Rahu / Gulika) */}
-          <div className="editorial-frame bg-[#FFFDF7] rounded-2xl p-6 shadow-xl flex flex-col justify-between">
-            <div>
-              <div className="flex items-center gap-2 text-xs font-serif text-[#B87418] font-bold mb-3">
-                <Clock className="w-4 h-4 text-[#B87418]" />
-                <span>രാഹു & ഗുളിക കാലങ്ങൾ</span>
-              </div>
-              <div className="space-y-1 text-xs font-serif">
-                <div className="flex justify-between py-1 border-b border-[#D8A43A]/15">
-                  <span className="text-[#6B1F1F] font-bold">രാഹുകാലം:</span>
-                  <span className="text-[#4A332B]">04:30 PM - 06:00 PM</span>
-                </div>
-                <div className="flex justify-between py-1 border-b border-[#D8A43A]/15">
-                  <span className="text-[#6B1F1F] font-bold">ഗുളികകാലം:</span>
-                  <span className="text-[#4A332B]">03:00 PM - 04:30 PM</span>
-                </div>
-                <div className="flex justify-between py-1">
-                  <span className="text-[#6B1F1F] font-bold">യമഗണ്ഡം:</span>
-                  <span className="text-[#4A332B]">12:00 PM - 01:30 PM</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-        </div>
-
       </div>
     </section>
   );
