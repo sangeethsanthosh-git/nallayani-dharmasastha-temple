@@ -14,6 +14,20 @@ function project(lat, lng) {
 // Latitude, longitude, Google Maps name, Malayalam label.
 // Road labels use local OSM nodes 7852954453, 8015811636 and 1677122181.
 const center = project(8.342383, 77.103754);
+// Nearby areas / localities around the temple (within map bounds).
+const areas = [
+  [8.3408, 77.0999, 'Venkadambu', 'വേങ്കടമ്പ്'],
+  [8.3457, 77.1040, 'Poozhikkunnu', 'പൂഴിക്കുന്ന്'],
+  [8.3440, 77.1088, 'Porannoor', 'പോരന്നൂർ'],
+  [8.3385, 77.0958, 'Valiyavila', 'വലിയവിള'],
+  [8.3455, 77.0955, 'Alayikonam', 'അലയിക്കോണം'],
+  [8.3349, 77.1099, 'Kakkaravila', 'കാക്കരവിള'],
+  [8.3340, 77.0989, 'Aruvalloor', 'അരുവള്ളൂർ'],
+  [8.3276, 77.0873, 'Kulathoor', 'കുളത്തൂർ'],
+  [8.3488, 77.1069, 'Erichikkal', 'എരിച്ചിക്കൽ'],
+  [8.3282, 77.1104, 'Karode', 'കരോട്'],
+];
+
 const landmarks = [
   [8.3457109, 77.1040464, 'Poozhikkunnu Market', 'പൂഴിക്കുന്ന് മാർക്കറ്റ്'],
   // 84R3+64, Kulathoor. The similarly named apartment listing is farther south.
@@ -36,6 +50,8 @@ const landmarks = [
   [8.33493, 77.1147145, 'Udathalakulam Pond', 'ഉദത്തലക്കുളം'],
   [8.3340644, 77.0989036, 'Aruvalloor Sree Mahadeva Temple', 'അരുവള്ളൂർ ശ്രീ മഹാദേവ ക്ഷേത്രം'],
   [8.3399537, 77.111681, 'Udiyankulangara Pozhiyoor Rd', 'ഉദിയൻകുളങ്ങര – പൊഴിയൂർ റോഡ്'],
+  [8.342775, 77.093344, 'GMUPS Venkadambu', 'ഗവ. യു.പി.എസ്, വേങ്കടമ്പ്'],
+  [8.3359, 77.100687, 'Valiyaillathu Sree Bhagavathi Temple', 'വലിയയില്ലത്ത് ശ്രീ ഭഗവതി ക്ഷേത്രം'],
 ];
 
 export default function TempleMap() {
@@ -81,6 +97,24 @@ export default function TempleMap() {
       color: '#ffdc9c', weight: 3, dashArray: '3 7', interactive: false,
     }).addTo(map);
 
+    const areaLabels = areas.map(([lat, lng, , label]) => {
+      const link = document.createElement('a');
+      link.textContent = label;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.href = 'https://www.google.com/maps/search/?api=1&query=' +
+        encodeURIComponent(lat + ',' + lng);
+      link.title = label + ' ഗൂഗിൾ മാപ്സിൽ തിരയുക';
+      L.DomEvent.disableClickPropagation(link);
+      return L.marker(project(lat, lng), {
+        interactive: false, keyboard: false, zIndexOffset: 500,
+        icon: L.divIcon({
+          className: 'area-label',
+          iconSize: [0, 0], html: link,
+        }),
+      }).addTo(map);
+    });
+
     const labels = landmarks.map(([lat, lng, , label], index) => {
       const link = document.createElement('a');
       link.textContent = label;
@@ -114,19 +148,42 @@ export default function TempleMap() {
       const scale = map.getZoomScale(map.getZoom(), 0) / factor;
       const size = map.getSize().divideBy(factor);
       const occupied = [[-137,-74,25,5]];
+
+      // Place nearby area/locality labels first so they always stay prominent.
+      areaLabels.forEach((marker) => {
+        const { lat, lng } = marker.getLatLng();
+        const x = lng - center[1];
+        const y = center[0] - lat;
+        const left = x * scale - 48;
+        const top = y * scale - 14;
+        const point = map.latLngToContainerPoint(marker.getLatLng()).divideBy(factor);
+        const clipped = point.x < 32 || point.x > size.x - 32 ||
+          point.y < 16 || point.y > size.y - 24;
+        const hidden = clipped || occupied.some(([l,t,r,b]) => left < r && left+96 > l && top < b && top+28 > t);
+        const el = marker.getElement();
+        if (el) {
+          el.classList.toggle('under-heading', point.x + 48 > size.x - Math.max(110, size.x * .24) && point.y < size.y * .45);
+          el.style.display = hidden ? 'none' : '';
+        }
+        if (!hidden) occupied.push([left,top,left+96,top+28]);
+      });
+
       labels.forEach((marker, index) => {
         const { lat, lng } = marker.getLatLng();
         const x = lng - center[1];
         const y = center[0] - lat;
-        const left = x * scale - 61;
-        const top = y * scale + (index === 0 ? -49 : 6);
+        const left = x * scale - 55;
+        const top = y * scale + (index === 0 ? -44 : 6);
         const point = map.latLngToContainerPoint(marker.getLatLng()).divideBy(factor);
-        const clipped = point.x < 60 || point.x > size.x - 60 ||
-          point.y < (index === 0 ? 49 : 0) || point.y > size.y - (index === 0 ? 0 : 64);
-        const hidden = clipped || occupied.some(([l,t,r,b]) => left < r && left+122 > l && top < b && top+64 > t);
-        marker.getElement().classList.toggle('under-heading', point.x + 60 > size.x - Math.max(110, size.x * .24) && point.y < size.y * .5);
-        marker.getElement().style.display = hidden ? 'none' : '';
-        if (!hidden) occupied.push([left,top,left+122,top+64]);
+        const clipped = point.x < 36 || point.x > size.x - 36 ||
+          point.y < (index === 0 ? 44 : 0) || point.y > size.y - (index === 0 ? 0 : 48);
+        const hidden = clipped || occupied.some(([l,t,r,b]) => left < r && left+110 > l && top < b && top+48 > t);
+        const el = marker.getElement();
+        if (el) {
+          el.classList.toggle('under-heading', point.x + 55 > size.x - Math.max(110, size.x * .24) && point.y < size.y * .45);
+          el.style.display = hidden ? 'none' : '';
+        }
+        if (!hidden) occupied.push([left,top,left+110,top+48]);
       });
     };
     map.on('zoomend moveend resize', updateLabels);
@@ -153,7 +210,7 @@ export default function TempleMap() {
   return (
     <div lang="ml" className={'street-map' + (expanded ? ' is-expanded' : '')}>
       <div ref={canvas} className="street-canvas" role="region" aria-label="നല്ലായണി ക്ഷേത്രത്തിന്റെ സമീപപ്രദേശങ്ങളുടെ ഭൂപടം" />
-      {!exploring && <div className="street-heading">സന്നിധാന<br />വഴി<small>വേങ്കടമ്പ്</small></div>}
+      <div className="street-heading">സന്നിധാന<br />വഴി<small>വേങ്കടമ്പ്</small></div>
       <div className="street-tools">
         <button aria-label="വലുതാക്കുക" onClick={() => mapRef.current.zoomIn(0.5)}><Plus /></button>
         <button aria-label="ചെറുതാക്കുക" onClick={() => mapRef.current.zoomOut(0.5)}><Minus /></button>

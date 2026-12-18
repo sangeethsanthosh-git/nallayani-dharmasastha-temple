@@ -13,10 +13,10 @@ export const GRAND_TEMPLE_INFO = {
   email: 'info@nallayanidharmasastha.org',
   whatsapp: '919447012345',
   googleMapsUrl: 'https://www.google.com/maps/search/?api=1&query=84R3%2BXG2%2C%20Udiyankulangara%20Vlathankara%20Rd%2C%20Kulathoor%2C%20Kerala%20695506',
-  googleMapsEmbedUrl: 'https://www.google.com/maps?ll=8.34195,77.10428&q=84R3%2BXG2%2C%20Udiyankulangara%20Vlathankara%20Rd%2C%20Kulathoor%2C%20Kerala%20695506&z=17&output=embed',
+  googleMapsEmbedUrl: 'https://www.google.com/maps?ll=8.342383,77.103754&q=84R3%2BXG2%2C%20Udiyankulangara%20Vlathankara%20Rd%2C%20Kulathoor%2C%20Kerala%20695506&z=17&output=embed',
   coordinates: {
-    lat: 8.34195,
-    lng: 77.10428,
+    lat: 8.342383,
+    lng: 77.103754,
   },
   upiId: 'nallayanisreedharmasastha@sbi',
   timings: {

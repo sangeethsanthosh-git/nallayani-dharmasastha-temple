@@ -9,7 +9,7 @@
 .street-map.is-expanded { position: fixed; inset: 0; height: 100dvh; z-index: 9999; }
 .street-map .street-canvas { position: absolute; inset: 0; background: #26534a; z-index: 0; }
 .street-heading {
-  position: absolute; right: 0; top: 0; pointer-events: none;
+  position: absolute; right: 0; top: 0; z-index: 20; pointer-events: none;
   background: #a43734; padding: .48em .56em 1.35em .45em;
   clip-path: polygon(0 0,100% 0,100% 100%,88% 100%,39% 69%,19% 63%,0 60%);
   text-align: right; font: 700 clamp(1.3125rem,3.3vw,3.25rem)/1.13 'Noto Sans Malayalam',sans-serif;
@@ -17,7 +17,7 @@
 }
 .street-heading small { display: block; font-size: max(0.75rem, .49em); line-height: 1.5; margin-top: .45em; }
 .is-expanded .street-heading { display: none; }
-.street-tools { position: absolute; left: 1rem; top: 1rem; display: grid; border-radius: 1.375rem; overflow: hidden; }
+.street-tools { position: absolute; left: 1rem; top: 1rem; z-index: 20; display: grid; border-radius: 1.375rem; overflow: hidden; }
 .street-tools button,.street-directions {
   background: #ffdfb0; color: #234d45; display: flex; align-items: center; justify-content: center;
   min-height: 2.625rem; min-width: 2.625rem;
@@ -25,8 +25,17 @@
 .street-tools button:hover,.street-directions:hover { background: #fff3db; }
 .street-tools button:focus-visible { outline: 3px solid #a43734; outline-offset: -4px; }
 .street-tools svg { width: 1.1875rem; height: 1.1875rem; }
-.street-directions { position: absolute; bottom: 1.5rem; right: 1rem; border-radius: 1.5rem; padding: 0 1rem; gap: 0.5rem; font: 600 0.875rem 'Noto Sans Malayalam',sans-serif; }
-.street-credit { position: absolute; left: 0; bottom: 0; padding: 3px 0.5rem; background: #183e36; font-size: 0.6875rem; }
+.street-directions { position: absolute; bottom: 1.5rem; right: 1rem; z-index: 20; border-radius: 1.5rem; padding: 0 1rem; gap: 0.5rem; font: 600 0.875rem 'Noto Sans Malayalam',sans-serif; }
+.street-credit { position: absolute; left: 0; bottom: 0; z-index: 20; padding: 3px 0.5rem; background: #183e36; font-size: 0.6875rem; }
+.area-label { pointer-events: none; }
+.street-map .area-label a {
+  pointer-events: auto;
+  position: absolute; left: -3.5rem; top: -0.75rem; width: 7rem; text-align: center;
+  font: 800 .9375rem/1.35 'Noto Sans Malayalam',sans-serif; color: #ffd584;
+  letter-spacing: .02em;
+  paint-order: stroke fill; -webkit-text-stroke: 5px #183e36;
+}
+.area-label a:hover, .area-label a:focus-visible { text-decoration: underline; }
 .street-label { pointer-events: none; }
 .street-label::before { content: ''; position: absolute; inset: -4px; background: #ffdfb0; border-radius: 50%; }
 .street-map .street-label a {
@@ -46,6 +55,8 @@
 @media (max-width: 640px) {
   .street-tools { top: 8px; left: 8px; }
   .street-tools button { min-width: 36px; min-height: 36px; }
+  .street-heading { font-size: 1.25rem; padding: .42em .52em 1.2em .42em; }
+  .street-map .area-label a { font-size: .8125rem; }
 }
 .street-label.market-label a { top: -3.0625rem; }
 .street-map:not(.is-expanded):has(.street-heading) .under-heading { visibility: hidden; }

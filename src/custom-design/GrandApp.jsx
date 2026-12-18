@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { GrandCelestialProvider } from './context/GrandCelestialContext';
 import GrandNavbar from './components/GrandNavbar';
 import GrandHero from './components/GrandHero';
@@ -7,6 +7,7 @@ import GrandOfferings from './components/GrandOfferings';
 import GrandVazhipaduPage from './components/GrandVazhipaduPage';
 import GrandPanchangam from './components/GrandPanchangam';
 import GrandChronicle from './components/GrandChronicle';
+import GrandHistoryPage from './components/GrandHistoryPage';
 import GrandSlokas from './components/GrandSlokas';
 import GrandGallery from './components/GrandGallery';
 import GrandDonation from './components/GrandDonation';
@@ -14,17 +15,32 @@ import GrandContact from './components/GrandContact';
 import GrandFooter from './components/GrandFooter';
 import GrandDarshanPass from './components/GrandDarshanPass';
 
+function getPageFromHash() {
+  if (window.location.hash === '#/vazhipadu') return 'vazhipadu';
+  if (window.location.hash === '#/history') return 'history';
+  return 'home';
+}
+
 export default function GrandApp() {
   const [darshanPassOpen, setDarshanPassOpen] = useState(false);
-  const [activePage, setActivePage] = useState(() =>
-    window.location.hash === '#/vazhipadu' ? 'vazhipadu' : 'home'
-  );
+  const [activePage, setActivePage] = useState(getPageFromHash);
+  const activePageRef = useRef(activePage);
+  const returnTargetRef = useRef(null);
+
+  useEffect(() => {
+    activePageRef.current = activePage;
+  }, [activePage]);
 
   useEffect(() => {
     const onHashChange = () => {
-      const next = window.location.hash === '#/vazhipadu' ? 'vazhipadu' : 'home';
+      const prev = activePageRef.current;
+      const next = getPageFromHash();
+      if (next === 'home' && !returnTargetRef.current) {
+        if (prev === 'vazhipadu') returnTargetRef.current = 'grand-offerings';
+        else if (prev === 'history') returnTargetRef.current = 'grand-history';
+      }
       setActivePage(next);
-      if (next === 'vazhipadu') {
+      if (next !== 'home') {
         window.scrollTo({ top: 0, behavior: 'instant' });
       }
     };
@@ -32,21 +48,53 @@ export default function GrandApp() {
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
+  useEffect(() => {
+    if (activePage !== 'home' || !returnTargetRef.current) return;
+    const targetId = returnTargetRef.current;
+    returnTargetRef.current = null;
+    requestAnimationFrame(() => {
+      const el = document.getElementById(targetId);
+      if (el) {
+        const header = document.querySelector('header.fixed');
+        const offset = header ? header.offsetHeight : 0;
+        const top = el.getBoundingClientRect().top + window.scrollY - offset;
+        window.scrollTo({ top: Math.max(0, top), behavior: 'instant' });
+      }
+    });
+  }, [activePage]);
+
   const openVazhipaduPage = () => {
+    returnTargetRef.current = 'grand-offerings';
     window.location.hash = '#/vazhipadu';
     setActivePage('vazhipadu');
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
-  const backToHome = () => {
-    window.location.hash = '#grand-offerings';
+  const openHistoryPage = () => {
+    returnTargetRef.current = 'grand-history';
+    window.location.hash = '#/history';
+    setActivePage('history');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
+  const backToHome = (sectionId) => {
+    returnTargetRef.current = sectionId;
+    window.location.hash = `#${sectionId}`;
     setActivePage('home');
   };
 
   if (activePage === 'vazhipadu') {
     return (
       <GrandCelestialProvider>
-        <GrandVazhipaduPage onBack={backToHome} />
+        <GrandVazhipaduPage onBack={() => backToHome('grand-offerings')} />
+      </GrandCelestialProvider>
+    );
+  }
+
+  if (activePage === 'history') {
+    return (
+      <GrandCelestialProvider>
+        <GrandHistoryPage onBack={() => backToHome('grand-history')} />
       </GrandCelestialProvider>
     );
   }
@@ -67,7 +115,7 @@ export default function GrandApp() {
           <GrandSanctumTour />
 
           {/* 3. Historical Chronicles & Temple Origin */}
-          <GrandChronicle />
+          <GrandChronicle onReadMore={openHistoryPage} />
 
           {/* 4. Lord Ayyappa Devotional Showcase */}
           <GrandSlokas />

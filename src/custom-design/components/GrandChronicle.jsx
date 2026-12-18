@@ -88,8 +88,8 @@ function ArchivePrint({ index }) {
   );
 }
 
-export default function GrandChronicle() {
-  const [expanded, setExpanded] = useState(false);
+export default function GrandChronicle({ onReadMore, isFullPage = false }) {
+  const [expanded, setExpanded] = useState(isFullPage);
   const [active, setActive] = useState(0);
   const [size, setSize] = useState(18);
   const [reading, setReading] = useState(false);
@@ -113,7 +113,7 @@ export default function GrandChronicle() {
   }, [size, reading, expanded]);
 
   useEffect(() => {
-    const header = document.querySelector('header.fixed');
+    const header = document.querySelector('header.fixed, header.sticky');
     if (!header) return;
     const observer = new ResizeObserver(() => {
       toolbar.current?.parentElement.style.setProperty('--bar-top', header.offsetHeight + 'px');
@@ -136,7 +136,6 @@ export default function GrandChronicle() {
     <section id="grand-history" data-expanded={expanded} lang="ml" aria-labelledby="history-title"
       className={reading ? 'history-reading' : ''} style={{ '--reading-size': size / 16 + 'rem' }}>
       <header className="history-heading">
-        <div className="archive-edition"><span>നല്ലായണി</span><Flame size={22} fill="currentColor" /><span>വേങ്കടമ്പ്</span></div>
         <h2 id="history-title">ക്ഷേത്രചരിത്രം</h2>
         <p>നല്ലായണി ശ്രീ ധർമ്മശാസ്താ ക്ഷേത്രം · ഏഴ് അധ്യായങ്ങൾ</p>
       </header>
@@ -184,19 +183,25 @@ export default function GrandChronicle() {
           ))}
         </div>
       </div>
-      <button type="button" className="history-toggle" aria-controls="history-pages"
-        aria-expanded={expanded} onClick={() => {
-          if (expanded) {
-            flushSync(() => setExpanded(false));
-            jump(0);
-          } else {
-            flushSync(() => setExpanded(true));
-            chapters.current[0].focus({ preventScroll:true });
-          }
-        }}>
-        {expanded ? 'ചുരുക്കുക' : 'കൂടുതൽ വായിക്കുക'}
-        <ChevronDown size={18} aria-hidden="true" />
-      </button>
+      {!isFullPage && (
+        <button type="button" className="history-toggle" aria-controls="history-pages"
+          aria-expanded={expanded} onClick={() => {
+            if (onReadMore) {
+              onReadMore();
+              return;
+            }
+            if (expanded) {
+              flushSync(() => setExpanded(false));
+              jump(0);
+            } else {
+              flushSync(() => setExpanded(true));
+              chapters.current[0].focus({ preventScroll:true });
+            }
+          }}>
+          {expanded ? 'ചുരുക്കുക' : 'കൂടുതൽ വായിക്കുക'}
+          <ChevronDown size={18} aria-hidden="true" />
+        </button>
+      )}
       <p className="history-end">സ്വാമിയേ ശരണം അയ്യപ്പാ</p>
     </section>
   );

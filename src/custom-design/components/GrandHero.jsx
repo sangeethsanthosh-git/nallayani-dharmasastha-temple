@@ -23,12 +23,51 @@ export default function GrandHero() {
     const audio = audioRef.current;
     if (!audio) return;
     if (audio.paused) {
-      audio.play().then(() => setAudioPlaying(true)).catch(() => setAudioPlaying(false));
+      audio.volume = 0.35;
+      audio.play().then(() => {
+        setAudioPlaying(true);
+        sessionStorage.setItem('templeAudioPaused', '0');
+      }).catch(() => setAudioPlaying(false));
     } else {
       audio.pause();
       setAudioPlaying(false);
+      sessionStorage.setItem('templeAudioPaused', '1');
     }
   };
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio || sessionStorage.getItem('templeAudioPaused') === '1') return;
+
+    let cancelled = false;
+    const events = ['pointerdown', 'keydown', 'touchstart'];
+
+    const cleanup = () => {
+      events.forEach((ev) => window.removeEventListener(ev, tryPlay));
+    };
+
+    const tryPlay = () => {
+      if (cancelled || sessionStorage.getItem('templeAudioPaused') === '1') {
+        cleanup();
+        return;
+      }
+      audio.volume = 0.35;
+      audio.play().then(() => {
+        if (!cancelled) setAudioPlaying(true);
+        cleanup();
+      }).catch(() => {
+        // Browser blocked autoplay until first user interaction.
+      });
+    };
+
+    tryPlay();
+    events.forEach((ev) => window.addEventListener(ev, tryPlay, { passive: true }));
+
+    return () => {
+      cancelled = true;
+      cleanup();
+    };
+  }, []);
 
   const heroRef = useRef(null);
   useEffect(() => {
@@ -237,7 +276,11 @@ export default function GrandHero() {
               {audioPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
               <span>{audioPlaying ? 'പൂജാ മന്ത്രം നിർത്തുക' : 'പൂജാ മന്ത്രം കേൾക്കുക'}</span>
             </button>
-            <audio ref={audioRef} src="/bgaudio.mpeg" loop preload="auto" />
+            <audio ref={audioRef} loop preload="auto">
+              <source src="/bgaudio.webm" type="audio/webm; codecs=opus" />
+              <source src="/bgaudio.m4a" type="audio/mp4" />
+              <source src="/bgaudio.mpeg" type="audio/mpeg" />
+            </audio>
           </div>
 
         </div>
