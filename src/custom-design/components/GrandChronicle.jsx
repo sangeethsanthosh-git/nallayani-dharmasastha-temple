@@ -1,5 +1,6 @@
 ﻿import { useEffect, useRef, useState } from 'react';
-import { BookOpen, ChevronDown, Flame, Headphones, Square, X } from 'lucide-react';
+import { flushSync } from 'react-dom';
+import { BookOpen, ChevronDown, Flame, X } from 'lucide-react';
 import early from '../../assets/archive-early.png';
 import late from '../../assets/archive-late.png';
 import './GrandChronicle.css';
@@ -87,50 +88,8 @@ function ArchivePrint({ index }) {
   );
 }
 
-function Narration({ chapter }) {
-  const [playing, setPlaying] = useState(false);
-  const [notice, setNotice] = useState('');
-  const synth = window.speechSynthesis;
-  useEffect(() => {
-    if (!playing || !synth) return;
-    const voice = synth.getVoices().find(v => /^ml(-|_)/i.test(v.lang));
-    const lines = [chapter.title, ...chapter.paragraphs.flatMap(p => p.split(/(?<=\.)\s+/))];
-    let stopped = false;
-    function read() {
-      if (stopped) return;
-      if (!lines.length) return setPlaying(false);
-      const speech = new SpeechSynthesisUtterance(lines.shift());
-      speech.lang = 'ml-IN';
-      if (voice) speech.voice = voice;
-      speech.rate = 0.9;
-      speech.onend = read;
-      speech.onerror = () => {
-        if (stopped) return;
-        setNotice('മലയാള ശബ്ദം ലഭ്യമല്ല.');
-        setPlaying(false);
-      };
-      synth.speak(speech);
-    }
-    read();
-    return () => { stopped = true; synth.cancel(); };
-  }, [chapter, playing, synth]);
-
-  return (
-    <button type="button" onClick={() => {
-      if (!synth || (synth.getVoices().length && !synth.getVoices().some(v => /^ml(-|_)/i.test(v.lang)))) {
-        setNotice('മലയാള ശബ്ദം ലഭ്യമല്ല.');
-        return;
-      }
-      setNotice('');
-      setPlaying(!playing);
-    }} aria-live="polite">
-      {playing ? <Square size={16} /> : <Headphones size={18} />}
-      {notice || (playing ? 'നിർത്തുക' : 'കഥ കേൾക്കാം')}
-    </button>
-  );
-}
-
 export default function GrandChronicle() {
+  const [expanded, setExpanded] = useState(false);
   const [active, setActive] = useState(0);
   const [size, setSize] = useState(18);
   const [reading, setReading] = useState(false);
@@ -138,6 +97,7 @@ export default function GrandChronicle() {
   const toolbar = useRef(null);
 
   useEffect(() => {
+    if (!expanded) return;
     function update() {
       const line = Math.max(window.innerHeight * .4, toolbar.current.getBoundingClientRect().bottom + 30);
       const index = chapters.current.findLastIndex(el => el.getBoundingClientRect().top <= line);
@@ -150,7 +110,7 @@ export default function GrandChronicle() {
       window.removeEventListener('scroll', update);
       window.removeEventListener('resize', update);
     };
-  }, [size, reading]);
+  }, [size, reading, expanded]);
 
   useEffect(() => {
     const header = document.querySelector('header.fixed');
@@ -163,6 +123,7 @@ export default function GrandChronicle() {
   }, []);
 
   function jump(index) {
+    if (index > 0 && !expanded) flushSync(() => setExpanded(true));
     const chapter = chapters.current[index];
     const bar = toolbar.current;
     const inset = parseFloat(getComputedStyle(bar).top) + bar.offsetHeight + 14;
@@ -172,7 +133,7 @@ export default function GrandChronicle() {
   }
 
   return (
-    <section id="grand-history" lang="ml" aria-labelledby="history-title"
+    <section id="grand-history" data-expanded={expanded} lang="ml" aria-labelledby="history-title"
       className={reading ? 'history-reading' : ''} style={{ '--reading-size': size / 16 + 'rem' }}>
       <header className="history-heading">
         <div className="archive-edition"><span>നല്ലായണി</span><Flame size={22} fill="currentColor" /><span>വേങ്കടമ്പ്</span></div>
@@ -197,7 +158,7 @@ export default function GrandChronicle() {
           </button>
         </div>
       </div>
-      <div className="history-pages">
+      <div className="history-pages" id="history-pages">
         <aside className="history-plate" aria-label="അധ്യായ ചിത്രങ്ങൾ">
           <ArchivePrint index={active} />
           <div className="history-steps">
@@ -211,19 +172,31 @@ export default function GrandChronicle() {
         </aside>
         <div>
           {HISTORY_CHAPTERS.map((chapter,index) => (
-            <article key={chapter.id} tabIndex={-1} ref={el => { chapters.current[index] = el; }}>
+            <article hidden={!expanded && index > 0} key={chapter.id} tabIndex={-1} ref={el => { chapters.current[index] = el; }}>
               <div className="history-chapter">
                 <span>{number(index)} · {index < 2 ? 'ഐതിഹ്യം' : 'ചരിത്രം'}</span>
-                <Narration chapter={chapter} />
               </div>
               {(index === 4 || index === 5) && <div className="archive-year">{index === 4 ? '1995' : '2012'}</div>}
               <h3>{chapter.title}</h3>
               <figure><ArchivePrint index={index} /></figure>
-              {chapter.paragraphs.map((paragraph,i) => <p key={i}>{paragraph}</p>)}
+              {(expanded ? chapter.paragraphs : chapter.paragraphs.slice(0, 1)).map((paragraph,i) => <p key={i}>{paragraph}</p>)}
             </article>
           ))}
         </div>
       </div>
+      <button type="button" className="history-toggle" aria-controls="history-pages"
+        aria-expanded={expanded} onClick={() => {
+          if (expanded) {
+            flushSync(() => setExpanded(false));
+            jump(0);
+          } else {
+            flushSync(() => setExpanded(true));
+            chapters.current[0].focus({ preventScroll:true });
+          }
+        }}>
+        {expanded ? 'ചുരുക്കുക' : 'കൂടുതൽ വായിക്കുക'}
+        <ChevronDown size={18} aria-hidden="true" />
+      </button>
       <p className="history-end">സ്വാമിയേ ശരണം അയ്യപ്പാ</p>
     </section>
   );

@@ -1564,7 +1564,7 @@
 #grand-home.hero-offscreen * { animation-play-state:paused !important; }
 
 @media (max-width: 1023px) {
-  #grand-home { padding-top: 9.5rem; }
+  #grand-home { padding-top: 9rem; }
 }
 
 /* Keep the reading measure stable while scaling up on presentation displays. */
@@ -1588,5 +1588,5 @@
   #grand-home .hero-layout { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
   #grand-home .hero-layout > div { grid-column: auto; text-align: center; }
   #grand-home .hero-layout p { margin-inline: auto; }
-  #grand-home .hero-layout > div:last-child > div { max-width: min(52vw, 32svh); }
+  #grand-home .hero-layout > div:last-child > div { max-width: min(58vw, 36svh); }
 }

@@ -43,7 +43,7 @@ export default function GrandHero() {
   return (
     <section ref={heroRef}
       id="grand-home"
-      className="relative min-h-screen min-h-[100svh] lg:min-h-[100dvh] overflow-hidden bg-[#0a1120] text-[#FAF7F0] flex flex-col justify-between pt-24 pb-5 font-malayalam"
+      className="relative min-h-screen min-h-[100svh] lg:min-h-[100dvh] overflow-hidden bg-[#0a1120] text-[#FAF7F0] flex flex-col justify-between pt-24 pb-2 sm:pb-5 font-malayalam"
       style={{ isolation: 'isolate' }}
     >
       {/* ── 1. Earth-Behavior Celestial Sky Canvas (Sun, Moon, Stars, Horizon Scattering) ── */}
@@ -97,16 +97,16 @@ export default function GrandHero() {
       <GrandLivingAtmosphere />
 
       {/* ── 6. Two-Column Grid: Text on Left, Lord Ayyappa on Right ── */}
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full my-auto">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full mb-auto sm:my-auto">
         <div className="hero-layout grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-12 items-center">
           
           {/* Left Column: Heading, Subtitle, Actions, Scrubber */}
-          <div className="lg:col-span-7 text-center lg:text-left">
+          <div className="relative z-10 lg:col-span-7 text-center lg:text-left">
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7 }}
-              className="inline-flex items-center gap-2 bg-black/50 border border-[#F5C255]/60 px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-serif text-[#F5C255] tracking-widest mb-4 backdrop-blur-md shadow-lg"
+              className="inline-flex items-center gap-2 bg-black/50 border border-[#F5C255]/60 px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-serif text-[#F5C255] tracking-widest mb-2 sm:mb-4 backdrop-blur-md shadow-lg"
             >
               <Sparkles className="w-3.5 h-3.5 text-[#F5C255] animate-spin-slow" />
               <span>{GRAND_TEMPLE_INFO.taglineMl}</span>
@@ -138,7 +138,7 @@ export default function GrandHero() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.9, delay: 0.2 }}
-              className="mt-4 font-serif text-base sm:text-lg md:text-xl text-[#FFF7E8]/90 leading-relaxed drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)] max-w-xl mx-auto lg:mx-0"
+              className="mt-1 sm:mt-4 font-serif text-base sm:text-lg md:text-xl text-[#FFF7E8]/90 leading-relaxed drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)] max-w-xl mx-auto lg:mx-0"
             >
               {GRAND_TEMPLE_INFO.subtitleMl}
             </motion.p>
@@ -147,10 +147,10 @@ export default function GrandHero() {
 
           {/* Right Column: Centered Lord Ayyappa with Radiating Crown Jyothi */}
           <div className="lg:col-span-5 flex items-center justify-center relative select-none">
-            <div className="relative w-full max-w-[min(62vw,28svh)] sm:max-w-[min(46vw,35svh)] lg:max-w-[min(28rem,54svh)] mx-auto">
+            <div className="relative w-full max-w-[min(76vw,34svh)] sm:max-w-[min(52vw,39svh)] lg:max-w-[min(30rem,59svh)] mx-auto">
               
               {/* Realistic Volumetric Divine Light (Prabha) anchored behind Lord Ayyappa's Head */}
-              <div className="absolute left-[50%] top-[21%] w-[135%] aspect-square -translate-x-1/2 -translate-y-1/2 pointer-events-none z-0">
+              <div className="absolute left-[50%] top-[21%] w-[140%] aspect-square -translate-x-1/2 -translate-y-1/2 pointer-events-none z-0">
                 {/* 1. Wide Atmospheric Aura */}
                 <div className="hero-aura absolute inset-0 rounded-full blur-2xl"
                   style={{
@@ -209,9 +209,9 @@ export default function GrandHero() {
       </div>
 
       {/* ── 7. Bottom Information Strip (Neatly aligned) ── */}
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full mt-4">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full mt-2 sm:mt-4">
         <div
-          className="border border-[#D8A43A]/40 rounded-2xl p-3.5 sm:p-4 backdrop-blur-xl shadow-2xl flex flex-col md:flex-row items-center justify-between gap-3 transition-colors duration-1000"
+          className="border border-[#D8A43A]/40 rounded-2xl p-2.5 sm:p-4 backdrop-blur-xl shadow-2xl flex flex-col md:flex-row items-center justify-between gap-3 transition-colors duration-1000"
           style={{ backgroundColor: sky.heroTint?.cardBg || 'rgba(18, 8, 4, 0.9)' }}
         >
           

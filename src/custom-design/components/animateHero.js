@@ -8,10 +8,12 @@ export function animateHero(canvas, paint, background) {
 
   function update() {
     cancelAnimationFrame(frame);
-    if (visible && !document.hidden) frame = requestAnimationFrame(draw);
+    if (visible && width && height && !document.hidden) frame = requestAnimationFrame(draw);
   }
   function draw(now) {
     if (resized || now - last >= 1000 / 60 - 1 || motion.matches) {
+      // Changing canvas dimensions clears the bitmap. Resize and repaint in one frame.
+      if (resized) sizeLayers();
       paint(width, height, now, resized);
       resized = false;
       last = now;
@@ -19,9 +21,15 @@ export function animateHero(canvas, paint, background) {
     if (!motion.matches) frame = requestAnimationFrame(draw);
   }
   function resize() {
-    width = parent.clientWidth;
-    height = parent.clientHeight;
-    if (!width || !height) return;
+    const w = parent.clientWidth;
+    const h = parent.clientHeight;
+    if (!w || !h || (w === width && h === height)) return;
+    width = w;
+    height = h;
+    resized = true;
+    update();
+  }
+  function sizeLayers() {
     const ratio = Math.min(devicePixelRatio || 1, 2, Math.sqrt(3600000 / (width * height)));
     for (const layer of layers) {
       // Keep the sky and lunar detail sharp while limiting fill work on moving layers.
@@ -31,8 +39,6 @@ export function animateHero(canvas, paint, background) {
       layer.height = Math.round(layerHeight * density);
       layer.getContext('2d').setTransform(layer.width / width, 0, 0, layer.height / layerHeight, 0, 0);
     }
-    resized = true;
-    update();
   }
   const sizing = new ResizeObserver(resize);
   sizing.observe(parent);

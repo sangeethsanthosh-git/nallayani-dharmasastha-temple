@@ -6,7 +6,7 @@
   font:1rem/1.7 'Noto Sans Malayalam',sans-serif;
 }
 .history-heading { text-align:center; color:var(--ink); }
-.history-heading div,.history-steps,.history-tools,.history-tools div,.history-tools button,.history-tools label,.history-chapter,.history-chapter button {
+.history-heading div,.history-steps,.history-tools,.history-tools div,.history-tools button,.history-tools label,.history-chapter {
   display:flex; align-items:center; justify-content:center; gap:0.625rem;
 }
 .history-heading { max-width:73.75rem; margin:auto; }
@@ -25,7 +25,7 @@
 .history-tools label { position:relative; padding:0 1rem; min-height:2.75rem; font-weight:650; }
 .history-tools select { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
 .history-tools label:focus-within,#grand-history button:focus-visible { outline:2px solid var(--brass); outline-offset:2px; }
-.history-tools button,.history-chapter button,.history-steps button { min-width:2.75rem; min-height:2.75rem; font-weight:600; border-radius:1.875rem; }
+.history-tools button,.history-steps button { min-width:2.75rem; min-height:2.75rem; font-weight:600; border-radius:1.875rem; }
 .history-tools button:disabled { opacity:.4; }
 .history-tools .history-mode { background:var(--ink); color:#fff6de; padding:0 1.125rem; font-size:0.875rem; }
 .history-pages { display:grid; grid-template-columns:46% 1fr; gap:6%; align-items:start; }
@@ -50,9 +50,8 @@
 .history-pages article { padding-bottom:2.625rem; outline:none; }
 .history-pages article + article { border-top:1px solid #af804956; padding-top:2.25rem; }
 .history-chapter { justify-content:space-between; color:var(--brass); font-size:0.9375rem; font-weight:650; }
-.history-chapter button { color:var(--ink); font-size:0.875rem; }
 .history-pages h3 { font-size:clamp(1.5625rem,2.6vw,2.375rem); line-height:1.5; font-weight:700; color:var(--ink); margin:0.625rem 0 1.375rem; text-wrap:balance; }
-.history-pages article p { font-size:var(--reading-size); line-height:2.05; margin-top:1em; overflow-wrap:anywhere; }
+.history-pages article p { text-align:justify; font-size:var(--reading-size); line-height:2.05; margin-top:1em; overflow-wrap:anywhere; }
 .history-pages figure,.history-reading .history-plate { display:none; }
 .history-reading .history-pages { display:block; max-width:47.5rem; }
 .history-end { color:var(--ink); font-weight:700; text-align:center; padding-top:1.25rem; border-top:1px solid #bc945670; }
@@ -74,3 +73,15 @@
   .history-tools { margin-block:1.125rem; }
   .history-pages article p { font-size:calc(var(--reading-size) - 1px); }
 }
+
+.history-toggle {
+  display:flex; align-items:center; justify-content:center; gap:.625rem;
+  margin:1rem auto 2rem; padding:.75rem 1.5rem; border-radius:2rem;
+  background:var(--ink); color:#fff6de; font-weight:650;
+}
+.history-toggle:hover { background:var(--brass); }
+.history-toggle[aria-expanded="true"] svg { transform:rotate(180deg); }
+
+#grand-history[data-expanded="false"] .history-frame { max-width:24rem; margin-inline:auto; }
+#grand-history[data-expanded="false"] article { padding-bottom:0; }
+#grand-history[data-expanded="false"] figure { margin-block:1rem; }
