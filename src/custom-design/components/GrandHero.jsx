@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Play, Pause, Clock, Sparkles } from 'lucide-react';
 import { useGrandCelestial } from '../context/GrandCelestialContext';
 import { GRAND_TEMPLE_INFO } from '../data/grandTempleData';
@@ -17,7 +17,28 @@ export default function GrandHero() {
   } = useGrandCelestial();
 
   const [audioPlaying, setAudioPlaying] = useState(false);
+  const [entered, setEntered] = useState(() => sessionStorage.getItem('templeEntered') === '1');
   const audioRef = useRef(null);
+
+  const enterTemple = (withAudio = true) => {
+    sessionStorage.setItem('templeEntered', '1');
+    sessionStorage.setItem('templeAudioPaused', withAudio ? '0' : '1');
+    const audio = audioRef.current;
+    if (withAudio && audio) {
+      audio.volume = 0.35;
+      audio.play().then(() => setAudioPlaying(true)).catch(() => setAudioPlaying(false));
+    }
+    setEntered(true);
+  };
+
+  useEffect(() => {
+    if (entered) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [entered]);
 
   const toggleAudio = () => {
     const audio = audioRef.current;
@@ -296,6 +317,51 @@ export default function GrandHero() {
 
         </div>
       </div>
+
+      {/* 1-Tap Devotional Entrance Overlay (Unlocks Instant Pooja Mantram Autoplay) */}
+      <AnimatePresence>
+        {!entered && (
+          <motion.div
+            initial={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.55, ease: 'easeOut' }}
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-[#120805]/95 backdrop-blur-md px-6 text-center"
+          >
+            <div className="max-w-md w-full rounded-3xl border border-[#D8A43A]/45 bg-gradient-to-b from-[#2A110B]/95 to-[#160A07]/95 p-8 sm:p-10 shadow-2xl">
+              <div className="mx-auto mb-5 w-14 h-14 rounded-full border border-[#F5C255]/50 bg-[#6B1F1F]/60 flex items-center justify-center text-[#F5C255]">
+                <Sparkles className="w-6 h-6" />
+              </div>
+
+              <p className="text-xs sm:text-sm font-bold tracking-widest text-[#F5C255] uppercase mb-2">
+                സ്വാമിയേ ശരണം അയ്യപ്പാ
+              </p>
+              <h2 className="text-2xl sm:text-3xl font-bold text-[#FAF7F0] leading-snug mb-3">
+                {GRAND_TEMPLE_INFO.nameMl}
+              </h2>
+              <p className="text-xs sm:text-sm text-[#FAF7F0]/75 leading-relaxed mb-7">
+                {GRAND_TEMPLE_INFO.locationMl}
+              </p>
+
+              <button
+                type="button"
+                onClick={() => enterTemple(true)}
+                className="w-full inline-flex items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-[#D8A43A] via-[#F5C255] to-[#D8A43A] text-[#2A110B] font-bold text-sm sm:text-base px-6 py-3.5 shadow-lg hover:brightness-105 active:scale-[0.98] transition-all"
+              >
+                <Play className="w-4 h-4 fill-current" />
+                <span>ദർശനത്തിനായി പ്രവേശിക്കുക</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => enterTemple(false)}
+                className="mt-4 inline-block text-xs text-[#FAF7F0]/60 hover:text-[#FAF7F0] underline underline-offset-4 transition-colors"
+              >
+                ശബ്ദമില്ലാതെ തുടരുക
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
     </section>
   );
