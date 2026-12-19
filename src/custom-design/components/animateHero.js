@@ -4,6 +4,10 @@ export function animateHero(canvas, paint, background) {
   const layers = background ? [canvas, background] : [canvas];
   let width, height, frame, last = 0, resized = true;
   let visible = false;
+  // Preserve all layers, but limit per-frame work on memory-constrained devices.
+  const constrained = navigator.deviceMemory <= 4 || navigator.hardwareConcurrency <= 4;
+  const frameInterval = 1000 / (constrained ? 30 : 60) - 1;
+  const pixelBudget = constrained ? 1500000 : 3600000;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
 
   function update() {
@@ -11,7 +15,7 @@ export function animateHero(canvas, paint, background) {
     if (visible && width && height && !document.hidden) frame = requestAnimationFrame(draw);
   }
   function draw(now) {
-    if (resized || now - last >= 1000 / 60 - 1 || motion.matches) {
+    if (resized || now - last >= frameInterval || motion.matches) {
       // Changing canvas dimensions clears the bitmap. Resize and repaint in one frame.
       if (resized) sizeLayers();
       paint(width, height, now, resized);
@@ -30,10 +34,10 @@ export function animateHero(canvas, paint, background) {
     update();
   }
   function sizeLayers() {
-    const ratio = Math.min(devicePixelRatio || 1, 2, Math.sqrt(3600000 / (width * height)));
+    const ratio = Math.min(devicePixelRatio || 1, 2, Math.sqrt(pixelBudget / (width * height)));
     for (const layer of layers) {
       // Keep the sky and lunar detail sharp while limiting fill work on moving layers.
-      const density = layer === canvas ? Math.min(ratio, 1.5) : ratio;
+      const density = layer === canvas ? Math.min(ratio, constrained ? 1 : 1.5) : ratio;
       layer.width = Math.round(width * density);
       const layerHeight = layer === canvas ? height * .65 : height;
       layer.height = Math.round(layerHeight * density);

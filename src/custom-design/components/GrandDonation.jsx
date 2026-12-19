@@ -82,7 +82,7 @@ export default function GrandDonation() {
       <dialog ref={qr} className="offering-qr" aria-label="കാണിക്ക QR കോഡ്">
         <button type="button" aria-label="അടയ്ക്കുക" onClick={() => qr.current.close()}><X /></button>
         <p>സ്കാൻ ചെയ്ത ശേഷം {valid ? '₹' + Number(amount) : 'തുക'} ആപ്പിൽ നൽകുക</p>
-        <img src={import.meta.env.BASE_URL + 'qr-code.png'} alt="ക്ഷേത്രത്തിന്റെ UPI QR കോഡ്" />
+        <img loading="lazy" decoding="async" src={import.meta.env.BASE_URL + 'qr-code.png'} alt="ക്ഷേത്രത്തിന്റെ UPI QR കോഡ്" />
         <p>{temple.upiId}</p>
       </dialog>
     </section>

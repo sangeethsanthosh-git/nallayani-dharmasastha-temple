@@ -9,7 +9,7 @@ import GrandPanchangam from './components/GrandPanchangam';
 import GrandChronicle from './components/GrandChronicle';
 import GrandHistoryPage from './components/GrandHistoryPage';
 import GrandSlokas from './components/GrandSlokas';
-import GrandGallery from './components/GrandGallery';
+import GrandGallery, { GalleryPage } from './components/GrandGallery';
 import GrandDonation from './components/GrandDonation';
 import GrandContact from './components/GrandContact';
 import GrandFooter from './components/GrandFooter';
@@ -18,6 +18,7 @@ import GrandDarshanPass from './components/GrandDarshanPass';
 function getPageFromHash() {
   if (window.location.hash === '#/vazhipadu') return 'vazhipadu';
   if (window.location.hash === '#/history') return 'history';
+  if (window.location.hash === '#/gallery') return 'gallery';
   return 'home';
 }
 
@@ -37,6 +38,7 @@ export default function GrandApp() {
       const next = getPageFromHash();
       if (next === 'home' && !returnTargetRef.current) {
         if (prev === 'vazhipadu') returnTargetRef.current = 'grand-offerings';
+        else if (prev === 'gallery') returnTargetRef.current = 'grand-gallery';
         else if (prev === 'history') returnTargetRef.current = 'grand-history';
       }
       setActivePage(next);
@@ -89,6 +91,10 @@ export default function GrandApp() {
         <GrandVazhipaduPage onBack={() => backToHome('grand-offerings')} />
       </GrandCelestialProvider>
     );
+  }
+
+  if (activePage === 'gallery') {
+    return <GalleryPage onBack={() => backToHome('grand-gallery')} />;
   }
 
   if (activePage === 'history') {

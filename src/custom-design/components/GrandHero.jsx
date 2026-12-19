@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Play, Pause, Clock, Sparkles } from 'lucide-react';
 import { useGrandCelestial } from '../context/GrandCelestialContext';
 import { GRAND_TEMPLE_INFO } from '../data/grandTempleData';
+import smallDeity from '../../assets/ayyapan-640.webp';
 import ayyappaImage from '../../assets/ayyapan-transparent.webp';
 import westernGhatsDay from '../../assets/western-ghats-day.webp';
 import westernGhatsNight from '../../assets/western-ghats-night.webp';
@@ -16,8 +17,32 @@ export default function GrandHero() {
     isDay,
   } = useGrandCelestial();
 
+  const daylight = sun.daylightStrength ?? (isDay ? 1 : 0);
   const [audioPlaying, setAudioPlaying] = useState(false);
   const audioRef = useRef(null);
+
+  // Leave the visitor's play/pause preference intact while a film has sound.
+  useEffect(() => {
+    const audio = audioRef.current;
+    const changes = new MutationObserver(() => sync());
+    const sync = () => {
+      changes.disconnect();
+      const audible = [...document.querySelectorAll('video')].find(video =>
+        !video.paused && !video.ended && !video.muted && video.volume > 0
+      );
+      audio.muted = Boolean(audible);
+      if (audible) changes.observe(audible.parentElement, { childList: true });
+    };
+    const events = ['play', 'pause', 'volumechange', 'ended', 'close'];
+    const onMedia = event => {
+      if (event.target instanceof HTMLVideoElement || event.type === 'close') sync();
+    };
+    events.forEach(name => document.addEventListener(name, onMedia, true));
+    return () => {
+      changes.disconnect();
+      events.forEach(name => document.removeEventListener(name, onMedia, true));
+    };
+  }, []);
 
   const toggleAudio = () => {
     const audio = audioRef.current;
@@ -104,8 +129,8 @@ export default function GrandHero() {
         <div
           className="absolute inset-0 bg-cover bg-bottom sm:bg-center transition-all duration-1000 ease-in-out"
           style={{
-            backgroundImage: `url(${westernGhatsDay})`,
-            opacity: Math.max(0, Math.min(1, sun.daylightStrength ?? (isDay ? 1 : 0))),
+            backgroundImage: daylight > 0 ? `url(${westernGhatsDay})` : undefined,
+            opacity: Math.max(0, Math.min(1, daylight)),
             filter: `brightness(${0.55 + (sun.daylightStrength || 0) * 0.45}) saturate(${0.95 + (sun.goldenStrength || 0) * 0.35})`,
             maskImage: 'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.04) 36%, rgba(0,0,0,0.82) 54%, rgba(0,0,0,1) 74%)',
             WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.04) 36%, rgba(0,0,0,0.82) 54%, rgba(0,0,0,1) 74%)',
@@ -115,8 +140,8 @@ export default function GrandHero() {
         <div
           className="absolute inset-0 bg-cover bg-bottom sm:bg-center transition-all duration-1000 ease-in-out"
           style={{
-            backgroundImage: `url(${westernGhatsNight})`,
-            opacity: Math.max(0, Math.min(0.95, 1 - (sun.daylightStrength ?? (isDay ? 1 : 0)))),
+            backgroundImage: daylight < 1 ? `url(${westernGhatsNight})` : undefined,
+            opacity: Math.max(0, Math.min(0.95, 1 - daylight)),
             filter: 'brightness(0.88) contrast(1.06)',
             maskImage: 'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.04) 36%, rgba(0,0,0,0.82) 54%, rgba(0,0,0,1) 74%)',
             WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.04) 36%, rgba(0,0,0,0.82) 54%, rgba(0,0,0,1) 74%)',
@@ -174,10 +199,10 @@ export default function GrandHero() {
               }}
             >
               <span className="bg-gradient-to-r from-[#FFF8E7] via-[#F7E3B5] to-[#E6C587] bg-clip-text text-transparent">
-                നല്ലായണി ശ്രീ
+                നല്ലായണി
               </span><br />
-              <span className="bg-gradient-to-r from-[#FFF2AA] via-[#F5C255] to-[#D89628] bg-clip-text text-transparent">
-                ധർമ്മശാസ്താ
+              <span className="whitespace-nowrap bg-gradient-to-r from-[#FFF2AA] via-[#F5C255] to-[#D89628] bg-clip-text text-transparent">
+                ശ്രീ ധർമ്മശാസ്താ
               </span><br />
               <span className="bg-gradient-to-r from-[#FFC482] via-[#EC7348] to-[#C93B3B] bg-clip-text text-transparent">
                 ക്ഷേത്രം
@@ -244,6 +269,9 @@ export default function GrandHero() {
               {/* Lord Ayyappa Deity Image */}
               <motion.img
                 src={ayyappaImage}
+                srcSet={smallDeity + ' 640w, ' + ayyappaImage + ' 1254w'}
+                sizes="(max-width: 639px) 76vw, (max-width: 1023px) 52vw, (orientation: portrait) 58vw, 31vw"
+                width={1254} height={1254} fetchPriority="high"
                 alt="Lord Dharma Sastha Ayyappa"
                 decoding="async"
                 className="relative z-10 w-full h-auto drop-shadow-[0_16px_28px_rgba(0,0,0,0.75)]"
@@ -287,7 +315,7 @@ export default function GrandHero() {
               {audioPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
               <span>{audioPlaying ? 'പൂജാ മന്ത്രം നിർത്തുക' : 'പൂജാ മന്ത്രം കേൾക്കുക'}</span>
             </button>
-            <audio ref={audioRef} loop preload="auto" playsInline>
+            <audio ref={audioRef} loop preload="none" playsInline>
               <source src="/bgaudio.webm" type="audio/webm; codecs=opus" />
               <source src="/bgaudio.m4a" type="audio/mp4" />
               <source src="/bgaudio.mpeg" type="audio/mpeg" />

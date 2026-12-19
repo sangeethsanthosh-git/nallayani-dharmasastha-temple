@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
-import ayyappaDeity from '../assets/ayyappa-deity.jpg';
+import ayyappaDeity from '../assets/temple/ayyappa.webp';
 import templeBlueprint from '../assets/temple-blueprint.jpg';
-import templeMural from '../assets/temple-mural.png';
+import templeCourtyard from '../assets/temple/courtyard.webp';
 
 const galleryItems = [
-  { id: 1, title: 'ശ്രീകോവിൽ ദൃശ്യം', category: 'temple', image: templeMural },
+  { id: 1, title: 'തിരുമുറ്റം', category: 'temple', image: templeMural },
   { id: 2, title: 'ക്ഷേത്ര നക്ഷ', category: 'architecture', image: templeBlueprint },
   { id: 3, title: 'അയ്യപ്പന്റെ പ്രതിരൂപം', category: 'temple', image: ayyappaDeity },
   { id: 4, title: 'ദീപാലങ്കാരം', category: 'festivals', image: 'https://images.unsplash.com/photo-1590073844006-33379778ae09?auto=format&fit=crop&w=800&q=80' },

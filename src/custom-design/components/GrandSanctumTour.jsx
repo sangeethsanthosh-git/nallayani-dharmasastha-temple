@@ -1,28 +1,61 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Compass } from 'lucide-react';
-import droneVideo from '../../assets/temple-drone-opt.mp4';
-import posterImg from '../../assets/western-ghats-day.webp';
+import tour from '../../assets/temple/temple-tour.mp4';
+import pooja from '../../assets/temple/pooja.mp4';
+import tourPoster from '../../assets/tour-poster.webp';
+import mobileTour from '../../assets/tour-mobile.mp4';
+import poojaPoster from '../../assets/temple/pooja.webp';
+
+const clips = [
+  { title: 'ആകാശദൃശ്യം', src: tour, poster: tourPoster },
+  { title: 'പൂജാദൃശ്യങ്ങൾ', src: pooja, poster: poojaPoster },
+];
 
 export default function GrandSanctumTour() {
+  const [clip, setClip] = useState(clips[0]);
+  const [compact] = useState(() => window.matchMedia('(max-width: 768px)').matches ||
+    navigator.connection?.saveData || ['slow-2g', '2g', '3g'].includes(navigator.connection?.effectiveType));
+  const [near, setNear] = useState(false);
   const videoRef = useRef(null);
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          video.play().catch(() => {});
-        } else {
+    const prepare = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setNear(true);
+        prepare.disconnect();
+      }
+    }, { rootMargin: '160px' });
+    prepare.observe(video);
+    const autoplay = !navigator.connection?.saveData &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let inView = false;
+    let resume = autoplay;
+    const sync = () => {
+      if (!inView || document.hidden) {
+        if (!video.paused) {
+          resume = true;
           video.pause();
         }
-      },
-      { threshold: 0.2 }
-    );
+      } else if (resume) {
+        resume = false;
+        video.play().catch(() => {});
+      }
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.intersectionRatio >= 0.2;
+      sync();
+    }, { threshold: 0.2 });
     observer.observe(video);
-    return () => observer.disconnect();
-  }, []);
+    document.addEventListener('visibilitychange', sync);
+    return () => {
+      prepare.disconnect();
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', sync);
+    };
+  }, [clip]);
 
   return (
     <section
@@ -41,23 +74,33 @@ export default function GrandSanctumTour() {
             വാസ്തുവിദ്യ & ക്ഷേത്ര സമുച്ചയം
           </div>
           <h2 className="text-3xl sm:text-5xl font-bold text-[#F5C255] tracking-tight">
-            ക്ഷേത്ര വാസ്തുവിദ്യാ ദർശനം
+            ക്ഷേത്രദർശനം
           </h2>
           <div className="w-24 h-px bg-[#D8A43A]/80 mx-auto mt-5" />
         </div>
 
-        {/* Full-Width Video Frame (plays only when scrolled into view) */}
-        <div className="bg-[#120705] rounded-3xl shadow-[0_25px_70px_-15px_rgba(0,0,0,0.75)] border-2 border-[#D8A43A]/50 overflow-hidden">
+        <div className="flex flex-wrap justify-center gap-2 mb-5" role="group" aria-label="ക്ഷേത്ര വീഡിയോകൾ">
+          {clips.map(item => (
+            <button type="button" key={item.src} aria-pressed={clip === item}
+              onClick={() => setClip(item)}
+              className="rounded-full border border-[#D8A43A]/60 min-h-11 px-4 py-2 text-sm font-bold text-[#FAF7F0] aria-pressed:bg-[#F5C255] aria-pressed:text-[#30130e]">
+              {item.title}
+            </button>
+          ))}
+        </div>
+        <div className="flex justify-center bg-[#120705] rounded-3xl shadow-[0_25px_70px_-15px_rgba(0,0,0,0.75)] border-2 border-[#D8A43A]/50 overflow-hidden">
           <video
             ref={videoRef}
-            src={droneVideo}
-            poster={posterImg}
-            preload="metadata"
+            key={clip.src}
+            aria-label={clip.title}
+            src={compact && clip.src === tour ? mobileTour : clip.src}
+            poster={near ? clip.poster : undefined}
+            preload="none"
             controls
             muted
             loop
             playsInline
-            className="w-full aspect-video object-cover block"
+            className="w-full aspect-video object-contain block"
           />
         </div>
 

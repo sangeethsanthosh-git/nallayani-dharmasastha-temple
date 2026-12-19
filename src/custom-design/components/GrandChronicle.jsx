@@ -1,8 +1,14 @@
 ﻿import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { BookOpen, ChevronDown, Flame, X } from 'lucide-react';
-import early from '../../assets/archive-early.png';
-import late from '../../assets/archive-late.png';
+import archiveSmall from '../../assets/archive-640.webp';
+import archive from '../../assets/temple/archive.webp';
+import grounds from '../../assets/temple/grounds.webp';
+import lamp from '../../assets/temple/lamp.webp';
+import sunlight from '../../assets/temple/sunlight.webp';
+import flame from '../../assets/temple/flame.webp';
+import offerings from '../../assets/temple/offerings.webp';
+import courtyard from '../../assets/temple/courtyard.webp';
 import './GrandChronicle.css';
 
 const HISTORY_CHAPTERS = [
@@ -70,19 +76,25 @@ const HISTORY_CHAPTERS = [
 const number = index => String(index + 1).padStart(2, '0');
 
 const plates = [
-  'കാവും ആൽമരവും', 'പഴയ ഗ്രാമവീഥി', 'ക്ഷേത്രത്തിലെ മരപ്പണി',
-  'കാടുമൂടിയ ശിലകൾ', 'ബലിക്കല്ലിന്റെ കണ്ടെത്തൽ', 'പുനരുദ്ധാരണ പ്രവർത്തനങ്ങൾ', 'ദീപാലങ്കാരം',
+  [archive, 'ക്ഷേത്രത്തിന്റെ പഴയകാല ചിത്രം'],
+  [grounds, 'നല്ലായണി ക്ഷേത്രപരിസരം'],
+  [lamp, 'ദീപസ്തംഭം'],
+  [sunlight, 'പ്രഭാതവെളിച്ചത്തിൽ ക്ഷേത്രം'],
+  [flame, 'ദീപാലങ്കാരം'],
+  [offerings, 'പൂജാദ്രവ്യങ്ങൾ'],
+  [courtyard, 'ഇന്നത്തെ ക്ഷേത്രം'],
 ];
 
 function ArchivePrint({ index }) {
   return (
     <div className="history-frame">
-      <div className="history-art" key={index} aria-hidden="true" style={{
-        backgroundImage: 'url(' + (index < 4 ? early : late) + ')',
-        backgroundPosition: (index % 2 ? 100 : 0) + '% ' + (index % 4 < 2 ? 0 : 100) + '%',
-      }} />
+      <img className="history-art" key={index} src={plates[index][0]}
+        srcSet={index === 0 ? archiveSmall + ' 640w, ' + archive + ' 1280w' : undefined}
+        sizes="(max-width: 480px) 90vw, 30rem"
+        style={index === 0 ? { aspectRatio: '1280 / 938' } : undefined}
+        alt={plates[index][1]} loading="lazy" decoding="async" />
       <div className="print-caption">
-        <span>{plates[index]}</span><small>AI ഭാവനാചിത്രം</small>
+        <span>{plates[index][1]}</span><small>നല്ലായണി</small>
       </div>
     </div>
   );

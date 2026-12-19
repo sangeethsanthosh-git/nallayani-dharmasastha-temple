@@ -394,6 +394,7 @@ export default function GrandCelestialCanvas() {
           base.fillRect(0, 0, w, h);
         }
 
+        if (m.visible && !photo.src) photo.src = moonPhoto;
         drawMoon(base, m, photo, w, h);
         drawSun(base, s, w, h);
         const lst = getLocalSiderealDeg(effDate, TEMPLE_LNG);
@@ -496,7 +497,6 @@ export default function GrandCelestialCanvas() {
     const loop = animateHero(canvas, render, skyRef.current);
     animation.current = loop;
     photo.onload = () => { previous = null; loop.update(); };
-    photo.src = moonPhoto;
     return () => {
       photo.onload = null;
       loop.dispose();

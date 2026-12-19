@@ -9,7 +9,7 @@ export default function GrandSlokas() {
       className="relative w-full overflow-hidden bg-[#140A07] border-y border-[#D8A43A]/40"
     >
       <img
-        src={ayyappaSplendorImg}
+        src={ayyappaSplendorImg} width="1344" height="756" loading="lazy" decoding="async"
         alt="ശ്രീ ധർമ്മശാസ്താ ദിവ്യദർശനം"
         className="w-full h-auto block"
       />

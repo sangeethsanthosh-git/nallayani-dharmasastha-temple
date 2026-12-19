@@ -2,7 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { aboutData } from '../data/templeData';
 import { TEMPLE_NAME_ML } from '../config/templeConfig';
-import ayyappaDeity from '../assets/ayyappa-deity.jpg';
+import ayyappaDeity from '../assets/temple/ayyappa.webp';
 
 export default function About() {
   return (
